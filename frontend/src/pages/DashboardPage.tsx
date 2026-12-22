@@ -1,63 +1,126 @@
 import {
-  Activity,
+  Archive,
   ArrowRight,
   BrainCircuit,
   Database,
+  Globe2,
   Orbit,
   Radio,
   Server,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { InteractiveBarChart } from '../components/charts/InteractiveBarChart';
-import { InteractiveLineChart } from '../components/charts/InteractiveLineChart';
 import { Badge } from '../components/ui/Badge';
 import { ChartCard } from '../components/ui/ChartCard';
 import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
-import { DemoDataBanner } from '../components/ui/DemoDataBanner';
 import { ErrorState } from '../components/ui/ErrorState';
 import { LoadingState } from '../components/ui/LoadingState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatCard } from '../components/ui/StatCard';
-import {
-  DEMO_EXOPLANET_RECORDS,
-  DEMO_MISSION_DISTRIBUTION,
-  generateDemoLightCurve,
-} from '../data/demoData';
+import { useToast } from '../components/ui/ToastProvider';
 import { useHealthCheck } from '../hooks/useHealthCheck';
-import type { ExoplanetRecord } from '../types/astronomy';
-
-const DISPOSITION_BADGE: Record<
-  ExoplanetRecord['disposition'],
-  'emerald' | 'blue' | 'amber' | 'rose'
-> = {
-  Confirmed: 'emerald',
-  Candidate: 'blue',
-  'Under Review': 'amber',
-  'False Positive': 'rose',
-};
+import {
+  extractApiErrorMessage,
+  fetchAnalysisHistory,
+  fetchMlMetrics,
+  fetchStorageStatus,
+  fetchTargets,
+} from '../services/api';
+import type {
+  AnalysisSummary,
+  MlMetricsResponse,
+  NasaTargetSummary,
+  StorageStatusResponse,
+} from '../types/api';
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const { data: health, loading: healthLoading, error: healthError, refresh } =
-    useHealthCheck();
-  const [fluxMode, setFluxMode] = useState<'flattenedFlux' | 'rawFlux'>(
-    'flattenedFlux'
-  );
+  const { notify } = useToast();
+  const {
+    data: health,
+    loading: healthLoading,
+    error: healthError,
+    refresh: refreshHealth,
+  } = useHealthCheck();
 
-  const demoCurve = useMemo(() => generateDemoLightCurve(4.18, 0.0045, 110), []);
+  const [targets, setTargets] = useState<NasaTargetSummary[]>([]);
+  const [mlMetrics, setMlMetrics] = useState<MlMetricsResponse | null>(null);
+  const [recentAnalyses, setRecentAnalyses] = useState<AnalysisSummary[]>([]);
+  const [storageStatus, setStorageStatus] =
+    useState<StorageStatusResponse | null>(null);
+  const [dashLoading, setDashLoading] = useState(true);
+  const [dashError, setDashError] = useState<string | null>(null);
 
-  const columns: Array<DataTableColumn<ExoplanetRecord>> = useMemo(
+  const loadDashboardData = useCallback(async () => {
+    setDashLoading(true);
+    setDashError(null);
+    try {
+      const [targetsRes, mlRes, histRes, storageRes] = await Promise.all([
+        fetchTargets({ limit: 8 }),
+        fetchMlMetrics(),
+        fetchAnalysisHistory({ limit: 5 }),
+        fetchStorageStatus(),
+      ]);
+      setTargets(targetsRes.targets);
+      setMlMetrics(mlRes);
+      setRecentAnalyses(histRes.analyses);
+      setStorageStatus(storageRes);
+    } catch (err) {
+      setDashError(
+        extractApiErrorMessage(
+          err,
+          'Unable to load live dashboard telemetry from FastAPI.'
+        )
+      );
+    } finally {
+      setDashLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDashboardData();
+  }, [loadDashboardData]);
+
+  const bestModel = useMemo(() => {
+    if (!mlMetrics) return null;
+    return (
+      mlMetrics.models.find((m) => m.model_id === mlMetrics.best_model_id) ??
+      mlMetrics.models[0] ??
+      null
+    );
+  }, [mlMetrics]);
+
+  const mlBenchmarkData = useMemo(() => {
+    if (!mlMetrics) return [];
+    return mlMetrics.models.map((m) => ({
+      model:
+        m.model_id === 'xgboost'
+          ? 'XGBoost'
+          : m.model_id === 'random_forest'
+            ? 'Random Forest'
+            : 'Logistic Reg.',
+      rocAuc: Number((m.roc_auc * 100).toFixed(2)),
+      prAuc: Number((m.pr_auc * 100).toFixed(2)),
+    }));
+  }, [mlMetrics]);
+
+  const targetColumns: Array<DataTableColumn<NasaTargetSummary>> = useMemo(
     () => [
       {
-        key: 'targetId',
-        header: 'Target ID (Demo)',
+        key: 'planet_name',
+        header: 'Planet / Host',
         sortable: true,
-        sortValue: (r) => r.targetId,
+        sortValue: (r) => r.planet_name,
         render: (r) => (
-          <span className="font-mono font-medium text-blue-300">
-            {r.targetId}
-          </span>
+          <div>
+            <span className="font-mono font-medium text-blue-300">
+              {r.planet_name}
+            </span>
+            <p className="text-[10px] text-slate-400">
+              {r.tic_id || r.host_star}
+            </p>
+          </div>
         ),
       },
       {
@@ -65,135 +128,186 @@ export function DashboardPage() {
         header: 'Mission',
         sortable: true,
         sortValue: (r) => r.mission,
-        render: (r) => <Badge variant="violet">{r.mission}</Badge>,
+        render: (r) => (
+          <Badge variant={r.mission === 'TESS' ? 'blue' : 'violet'}>
+            {r.mission}
+          </Badge>
+        ),
       },
       {
-        key: 'orbitalPeriodDays',
+        key: 'orbital_period_days',
         header: 'Period (d)',
         align: 'right',
         sortable: true,
-        sortValue: (r) => r.orbitalPeriodDays,
+        sortValue: (r) => r.orbital_period_days ?? -1,
         render: (r) => (
           <span className="font-mono tabular-nums">
-            {r.orbitalPeriodDays.toFixed(3)}
+            {r.orbital_period_days !== null
+              ? r.orbital_period_days.toFixed(3)
+              : '—'}
           </span>
         ),
       },
       {
-        key: 'transitDepthPpm',
+        key: 'transit_depth_ppm',
         header: 'Depth (ppm)',
         align: 'right',
         sortable: true,
-        sortValue: (r) => r.transitDepthPpm,
+        sortValue: (r) => r.transit_depth_ppm ?? -1,
         render: (r) => (
           <span className="font-mono tabular-nums">
-            {r.transitDepthPpm.toLocaleString()}
+            {r.transit_depth_ppm !== null
+              ? Math.round(r.transit_depth_ppm).toLocaleString()
+              : '—'}
           </span>
         ),
       },
       {
-        key: 'snr',
-        header: 'SNR',
+        key: 'planet_radius_re',
+        header: 'Radius (R⊕)',
         align: 'right',
         sortable: true,
-        sortValue: (r) => r.snr,
+        sortValue: (r) => r.planet_radius_re ?? -1,
         render: (r) => (
-          <span className="font-mono tabular-nums">{r.snr.toFixed(1)}</span>
-        ),
-      },
-      {
-        key: 'disposition',
-        header: 'Disposition',
-        sortable: true,
-        sortValue: (r) => r.disposition,
-        render: (r) => (
-          <Badge variant={DISPOSITION_BADGE[r.disposition]}>
-            {r.disposition}
-          </Badge>
+          <span className="font-mono tabular-nums">
+            {r.planet_radius_re !== null ? r.planet_radius_re.toFixed(2) : '—'}
+          </span>
         ),
       },
     ],
     []
   );
 
+  const handlePing = async () => {
+    await refreshHealth();
+    notify({
+      tone: 'info',
+      title: 'Backend Health Checked',
+      message: 'Verified FastAPI /api/health telemetry status.',
+    });
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Observatory Mission Control"
+        eyebrow="Live Observatory Mission Control"
         title="Exoplanet Detection Dashboard"
-        description="Unified workspace for photometric light curve inspection, Box Least Squares transit detection, and machine-learning candidate vetting."
+        description="End-to-end astronomical platform connecting NASA Exoplanet Archive, NASA MAST FITS photometry, Astropy BLS transit detection, and Kepler KOI machine learning classifiers."
+        showDemoBadge={false}
         actions={
-          <Link
-            to="/light-curve"
-            className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
-          >
-            Open Light Curve Lab
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/light-curve"
+              className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
+            >
+              Light Curve Lab
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              to="/transit-detection"
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-xs font-medium text-violet-100 transition hover:bg-violet-500/25"
+            >
+              BLS Transit Engine
+            </Link>
+          </div>
         }
       />
 
-      <DemoDataBanner />
-
-      {/* KPI Summary Cards */}
+      {/* Live KPI Summary Cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Backend API Status"
+          label="FastAPI Core"
           value={healthLoading ? '...' : health ? 'Online' : 'Offline'}
           unit={health ? `v${health.version}` : undefined}
           subtitle={
             health
-              ? `Connected to ${health.service} (${health.environment})`
-              : 'Start FastAPI at localhost:8000 for live telemetry'
+              ? `${health.service} (${health.environment})`
+              : 'Start uvicorn on port 8000'
           }
           icon={Server}
           accent="emerald"
           isDemo={false}
         />
         <StatCard
-          label="Catalog Schema Rows"
-          value={DEMO_EXOPLANET_RECORDS.length}
-          unit="targets"
-          subtitle="Synthetic placeholder entries for Explorer UI"
-          icon={Database}
+          label="NASA KOI Training Set"
+          value={
+            dashLoading
+              ? '...'
+              : mlMetrics
+                ? mlMetrics.dataset.total_rows.toLocaleString()
+                : '—'
+          }
+          unit="KOIs"
+          subtitle={
+            mlMetrics
+              ? `${mlMetrics.dataset.confirmed_count.toLocaleString()} confirmed · 0 star overlap`
+              : 'NASA Exoplanet Archive'
+          }
+          icon={Globe2}
           accent="blue"
-          isDemo
+          isDemo={false}
         />
         <StatCard
-          label="Light Curve Samples"
-          value={demoCurve.length}
-          unit="cadences"
-          subtitle="Deterministic demonstration waveform (BTJD)"
-          icon={Activity}
-          accent="cyan"
-          isDemo
-        />
-        <StatCard
-          label="ML Pipeline Readiness"
-          value="3"
-          unit="models"
-          subtitle="XGBoost, Random Forest & Ensemble templates"
+          label="Best ML Classifier"
+          value={
+            dashLoading
+              ? '...'
+              : bestModel
+                ? `${(bestModel.roc_auc * 100).toFixed(1)}%`
+                : '—'
+          }
+          unit="ROC-AUC"
+          subtitle={
+            bestModel
+              ? `${bestModel.model_name} · PR-AUC ${bestModel.pr_auc.toFixed(3)}`
+              : 'Evaluated on held-out Kepler stars'
+          }
           icon={BrainCircuit}
           accent="violet"
-          isDemo
+          isDemo={false}
+        />
+        <StatCard
+          label="File-Based Storage"
+          value={
+            dashLoading
+              ? '...'
+              : storageStatus
+                ? storageStatus.counts.saved_analyses
+                : '—'
+          }
+          unit="saved"
+          subtitle={
+            storageStatus
+              ? `${storageStatus.counts.raw_fits_files} FITS (${storageStatus.total_raw_fits_mb} MB) · ${storageStatus.counts.processed_tables} Parquet`
+              : 'Zero-database FITS/Parquet/JSON'
+          }
+          icon={Archive}
+          accent="cyan"
+          isDemo={false}
         />
       </section>
 
-      {/* Live FastAPI Health Check Panel */}
+      {/* Live FastAPI Health Panel */}
       <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Radio className="h-4 w-4 text-emerald-400" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-white">
-              Live FastAPI Telemetry (<code className="font-mono text-xs text-blue-300">/api/health</code>)
+              Live FastAPI Telemetry (
+              <code className="font-mono text-xs text-blue-300">
+                /api/health
+              </code>
+              )
             </h2>
-            <Badge variant="emerald">Live Endpoint</Badge>
+            <Badge variant={health ? 'emerald' : 'rose'}>
+              {health ? 'Connected' : 'Disconnected'}
+            </Badge>
           </div>
           <button
             type="button"
-            onClick={() => void refresh()}
+            onClick={() => void handlePing()}
             disabled={healthLoading}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
           >
             {healthLoading ? 'Checking...' : 'Ping API'}
           </button>
@@ -209,15 +323,17 @@ export function DashboardPage() {
           <ErrorState
             compact
             title="Backend API Unreachable"
-            message="Could not reach the local FastAPI server. Make sure uvicorn is running on port 8000."
+            message="Could not reach the local FastAPI server. Ensure uvicorn is running on port 8000."
             details={healthError}
-            onRetry={() => void refresh()}
+            onRetry={() => void refreshHealth()}
           />
         ) : health ? (
           <dl className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
               <dt className="text-slate-400">Service</dt>
-              <dd className="mt-1 font-medium text-slate-100">{health.service}</dd>
+              <dd className="mt-1 font-medium text-slate-100">
+                {health.service}
+              </dd>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
               <dt className="text-slate-400">Status</dt>
@@ -226,13 +342,15 @@ export function DashboardPage() {
               </dd>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
-              <dt className="text-slate-400">Environment</dt>
+              <dt className="text-slate-400">Storage Engine</dt>
               <dd className="mt-1 font-mono text-slate-200">
-                {health.environment}
+                {storageStatus?.parquet_enabled
+                  ? 'FITS + Parquet + JSON'
+                  : 'FITS + CSV + JSON'}
               </dd>
             </div>
             <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
-              <dt className="text-slate-400">Last Verified (UTC)</dt>
+              <dt className="text-slate-400">Last Verified</dt>
               <dd className="mt-1 font-mono text-slate-200 tabular-nums">
                 {new Date(health.timestamp).toLocaleTimeString()}
               </dd>
@@ -241,147 +359,131 @@ export function DashboardPage() {
         ) : null}
       </section>
 
-      {/* Interactive Overview Charts */}
+      {/* Live ML Model Benchmark + Recent Analysis History */}
       <section className="grid gap-6 xl:grid-cols-12">
         <div className="xl:col-span-7">
           <ChartCard
-            title="Synthetic Photometric Flux Preview"
-            subtitle="Deterministic demonstration curve illustrating periodic transit dips prior to live MAST/Lightkurve integration."
-            demoLabel="Synthetic Demo Signal"
-            controls={
-              <div className="inline-flex rounded-lg border border-slate-800 bg-[#050914] p-0.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => setFluxMode('flattenedFlux')}
-                  className={`rounded-md px-2.5 py-1 font-medium transition ${
-                    fluxMode === 'flattenedFlux'
-                      ? 'bg-blue-500/20 text-blue-200'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Flattened
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFluxMode('rawFlux')}
-                  className={`rounded-md px-2.5 py-1 font-medium transition ${
-                    fluxMode === 'rawFlux'
-                      ? 'bg-violet-500/20 text-violet-200'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Raw Drift
-                </button>
-              </div>
-            }
-            footer="Hover points to inspect synthetic normalized flux and BJD timestamps. Open Light Curve Analysis for brush zoom and multi-series overlays."
-          >
-            <InteractiveLineChart
-              data={demoCurve}
-              xKey="timeBjd"
-              xLabel="Time (Synthetic BJD)"
-              yLabel="Relative Flux"
-              yDomain={[0.992, 1.005]}
-              height={280}
-              referenceY={{ y: 1.0, label: 'Baseline 1.0' }}
-              series={[
-                {
-                  dataKey: fluxMode,
-                  name:
-                    fluxMode === 'flattenedFlux'
-                      ? 'Flattened Flux (Demo)'
-                      : 'Raw SAP Flux (Demo)',
-                  color: fluxMode === 'flattenedFlux' ? '#38bdf8' : '#a78bfa',
-                  strokeWidth: 1.8,
-                },
-              ]}
-            />
-          </ChartCard>
-        </div>
-
-        <div className="xl:col-span-5">
-          <ChartCard
-            title="Planned Mission Ingestion Scope"
-            subtitle="Illustrative target capacity breakdown across supported NASA photometry missions."
-            demoLabel="Demonstration Counts"
-            footer="Actual catalog counts will populate from PostgreSQL once NASA Exoplanet Archive & MAST ingestion is connected."
+            title="Trained Classifier Benchmark (Real NASA KOI Test Set)"
+            subtitle="Held-out star-grouped PR-AUC (%) across XGBoost, Random Forest, and Logistic Regression."
+            isDemo={false}
+            loading={dashLoading}
+            error={dashError}
+            onRetry={() => void loadDashboardData()}
+            footer="Metrics computed on 1,505 unseen KOIs with 0 overlapping host stars."
           >
             <InteractiveBarChart
-              data={DEMO_MISSION_DISTRIBUTION}
-              categoryKey="mission"
-              valueKey="lightCurves"
-              valueName="Demo Light Curves"
-              height={280}
-              colors={['#3b82f6', '#6366f1', '#8b5cf6']}
+              data={mlBenchmarkData}
+              categoryKey="model"
+              valueKey="prAuc"
+              valueName="PR-AUC (%)"
+              height={265}
+              colors={['#38bdf8', '#8b5cf6', '#fbbf24']}
+              valueFormatter={(v) => `${v.toFixed(2)}%`}
             />
           </ChartCard>
         </div>
+
+        <section className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 xl:col-span-5">
+          <div>
+            <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+              <div className="flex items-center gap-2">
+                <Archive className="h-4 w-4 text-blue-400" />
+                <h2 className="text-sm font-semibold text-white">
+                  Recent Saved Analyses
+                </h2>
+              </div>
+              <Link
+                to="/reports"
+                className="text-xs font-medium text-blue-300 hover:text-blue-200"
+              >
+                View All →
+              </Link>
+            </div>
+
+            {dashLoading ? (
+              <div className="mt-4">
+                <LoadingState compact message="Loading analysis history..." />
+              </div>
+            ) : recentAnalyses.length === 0 ? (
+              <p className="mt-6 text-xs leading-relaxed text-slate-400">
+                No analyses saved yet. Open Light Curve Analysis, Transit
+                Detection, or ML Analysis and click{' '}
+                <strong className="text-slate-200">Save to History</strong> to
+                persist reproducible records in{' '}
+                <code className="font-mono text-blue-300">
+                  reports/analyses/
+                </code>
+                .
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-800/60">
+                {recentAnalyses.map((item) => (
+                  <li key={item.analysis_id} className="py-2.5">
+                    <Link
+                      to="/reports"
+                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition hover:bg-slate-800/40"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-slate-100">
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[10px] text-slate-400">
+                          {item.target_id} ·{' '}
+                          {new Date(item.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <Badge variant="violet">{item.analysis_type}</Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-800/70 pt-3">
+            <Link
+              to="/explorer"
+              className="rounded-xl border border-slate-800 bg-[#050914] p-2.5 text-center text-[11px] font-medium text-slate-300 transition hover:border-blue-500/40 hover:text-white"
+            >
+              <Database className="mx-auto mb-1 h-4 w-4 text-blue-400" />
+              Explorer
+            </Link>
+            <Link
+              to="/transit-detection"
+              className="rounded-xl border border-slate-800 bg-[#050914] p-2.5 text-center text-[11px] font-medium text-slate-300 transition hover:border-violet-500/40 hover:text-white"
+            >
+              <Orbit className="mx-auto mb-1 h-4 w-4 text-violet-400" />
+              BLS Engine
+            </Link>
+            <Link
+              to="/ml-analysis"
+              className="rounded-xl border border-slate-800 bg-[#050914] p-2.5 text-center text-[11px] font-medium text-slate-300 transition hover:border-emerald-500/40 hover:text-white"
+            >
+              <BrainCircuit className="mx-auto mb-1 h-4 w-4 text-emerald-400" />
+              ML Vetting
+            </Link>
+          </div>
+        </section>
       </section>
 
-      {/* Quick Module Shortcuts */}
-      <section className="grid gap-4 md:grid-cols-3">
-        <Link
-          to="/transit-detection"
-          className="group rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 transition hover:border-blue-500/40"
-        >
-          <div className="flex items-center justify-between">
-            <Orbit className="h-5 w-5 text-blue-400" />
-            <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-blue-300" />
-          </div>
-          <h3 className="mt-3 text-sm font-semibold text-white">
-            Transit Detection (BLS)
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-            Inspect periodogram SDE peaks, adjust search bounds, and examine
-            phase-folded transit ingress profiles.
-          </p>
-        </Link>
-
-        <Link
-          to="/ml-analysis"
-          className="group rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 transition hover:border-violet-500/40"
-        >
-          <div className="flex items-center justify-between">
-            <BrainCircuit className="h-5 w-5 text-violet-400" />
-            <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-violet-300" />
-          </div>
-          <h3 className="mt-3 text-sm font-semibold text-white">
-            ML Vetting Diagnostics
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-            Compare XGBoost and Random Forest classifier templates, ROC curves,
-            and tabular feature importance.
-          </p>
-        </Link>
-
-        <Link
-          to="/reports"
-          className="group rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 transition hover:border-sky-500/40"
-        >
-          <div className="flex items-center justify-between">
-            <Database className="h-5 w-5 text-sky-400" />
-            <ArrowRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-sky-300" />
-          </div>
-          <h3 className="mt-3 text-sm font-semibold text-white">
-            Research Report Templates
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-            Review structured vetting sheets and light curve QA documentation
-            blueprints ready for live runs.
-          </p>
-        </Link>
-      </section>
-
-      {/* Demonstration Catalog Preview Table */}
+      {/* Live NASA Exoplanet Archive Table */}
       <DataTable
-        title="Demonstration Target Queue"
-        subtitle="Click any placeholder row to inspect it inside Exoplanet Explorer."
-        data={DEMO_EXOPLANET_RECORDS}
-        columns={columns}
-        rowKey={(row) => row.id}
-        pageSize={5}
-        searchPlaceholder="Filter demo targets or missions..."
-        onRowClick={() => navigate('/explorer')}
+        title="Live NASA Exoplanet Archive Targets (pscomppars)"
+        subtitle="Click any real NASA target row to open its MAST light curve in Light Curve Analysis."
+        data={targets}
+        columns={targetColumns}
+        rowKey={(row) => row.target_id}
+        pageSize={6}
+        isDemo={false}
+        loading={dashLoading}
+        error={dashError}
+        onRetry={() => void loadDashboardData()}
+        searchPlaceholder="Filter live NASA targets..."
+        onRowClick={(row) =>
+          navigate(
+            `/light-curve?target=${encodeURIComponent(row.tic_id || row.host_star)}`
+          )
+        }
       />
     </div>
   );

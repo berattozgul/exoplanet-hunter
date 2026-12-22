@@ -60,25 +60,25 @@ const ARCHITECTURE_STACK = [
 
 const ROADMAP = [
   {
-    phase: 'Phase 1',
-    title: 'Project Initialization',
+    phase: 'Phases 1–3',
+    title: 'Monorepo, UI Shell & NASA Data Integration',
     status: 'Completed' as const,
     summary:
-      'Monorepo layout, FastAPI modular backend, Vite + React + TypeScript + Tailwind frontend, Git, and verified startup.',
+      'FastAPI modular backend, React + TypeScript + Tailwind observatory UI, NASA Exoplanet Archive TAP, and NASA MAST/STScI FITS retrieval.',
   },
   {
-    phase: 'Phase 2',
-    title: 'UI/UX Design & Frontend Foundation',
-    status: 'Active' as const,
+    phase: 'Phases 4–6',
+    title: 'Light Curve Analysis, Astropy BLS & ML Vetting',
+    status: 'Completed' as const,
     summary:
-      'Dark astronomy dashboard, 7 navigable pages, responsive shell, reusable tables/charts/states, and transparent demonstration placeholders.',
+      'QUALITY bitmask cleaning, transit-preserving Savitzky-Golay detrending, Plotly visualizations, Astropy BoxLeastSquares, and star-grouped XGBoost/RF/LR classifiers on 9,564 NASA KOIs.',
   },
   {
-    phase: 'Phase 3+',
-    title: 'NASA Data Ingestion, BLS Engine & ML Training',
-    status: 'Planned' as const,
+    phase: 'Phases 7–8',
+    title: 'File-Based Storage & Full-Stack Integration',
+    status: 'Completed' as const,
     summary:
-      'Connect Lightkurve/MAST & NASA Exoplanet Archive datasets, run real BLS transit detection, train XGBoost/Scikit-learn models, and persist results in PostgreSQL.',
+      'Zero-database FITS/Parquet/CSV/JSON analysis history, CSV/JSON exports, modular API services, toast notifications, and live end-to-end verification.',
   },
 ];
 

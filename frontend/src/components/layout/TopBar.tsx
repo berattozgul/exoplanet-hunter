@@ -2,7 +2,7 @@ import { Menu, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../StatusBadge';
-import { DemoBadge } from '../ui/DemoDataBanner';
+import { Badge } from '../ui/Badge';
 import { SearchInput } from '../ui/SearchInput';
 import { NAV_ITEMS } from './navigation';
 
@@ -124,7 +124,9 @@ export function TopBar({
 
       {/* Right Status Controls */}
       <div className="flex shrink-0 items-center gap-2.5">
-        <DemoBadge label="Demo UI" className="hidden xl:inline-flex" />
+        <Badge variant="blue" className="hidden xl:inline-flex">
+          NASA Live
+        </Badge>
         <StatusBadge status={apiStatus} label={apiLabel} />
         <button
           type="button"

@@ -8,6 +8,7 @@ import {
   Layers,
   Play,
   RefreshCw,
+  Save,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -22,11 +23,13 @@ import { LoadingState } from '../components/ui/LoadingState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SearchInput } from '../components/ui/SearchInput';
 import { StatCard } from '../components/ui/StatCard';
+import { useToast } from '../components/ui/ToastProvider';
 import {
   extractApiErrorMessage,
   fetchMlMetrics,
   predictMlFromFeatures,
   predictMlFromTarget,
+  saveAnalysisRecord,
 } from '../services/api';
 import type {
   CandidateScoreSample,
@@ -52,6 +55,7 @@ const TARGET_PRESETS = [
 ];
 
 export function MachineLearningAnalysisPage() {
+  const { notify } = useToast();
   const [metrics, setMetrics] = useState<MlMetricsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -164,13 +168,60 @@ export function MachineLearningAnalysisPage() {
         stellar_radius_rsun: mSrad ? Number(mSrad) : null,
       });
       setManualPrediction(res);
+      notify({
+        tone: 'success',
+        title: 'ML Prediction Complete',
+        message: `${res.model_name}: ${(res.planet_candidate_probability * 100).toFixed(1)}% planet-like triage score.`,
+      });
     } catch (err) {
-      setManualError(
-        extractApiErrorMessage(err, 'Failed to evaluate supplied features.')
+      const msg = extractApiErrorMessage(
+        err,
+        'Failed to evaluate supplied features.'
       );
+      setManualError(msg);
+      notify({ tone: 'error', title: 'Prediction Failed', message: msg });
       setManualPrediction(null);
     } finally {
       setManualLoading(false);
+    }
+  };
+
+  const handleSaveMlPrediction = async (
+    targetId: string,
+    pred: MlPredictResponse,
+    rawFits?: string | null
+  ) => {
+    try {
+      const saved = await saveAnalysisRecord({
+        analysis_type: 'ml_prediction',
+        target_id: targetId,
+        mission: rawFits ? 'Kepler' : 'Custom Simulation',
+        title: `ML Prediction (${pred.model_name}) — ${targetId}`,
+        processing_parameters: { model_id: pred.model_id },
+        metrics: {
+          planet_candidate_probability: pred.planet_candidate_probability,
+          false_positive_probability: pred.false_positive_probability,
+          predicted_label: pred.predicted_label,
+          priority_tier: pred.priority_tier,
+        },
+        results: {
+          used_features: pred.used_features,
+          imputed_features: pred.imputed_features,
+          scientific_disclaimer: pred.scientific_disclaimer,
+        },
+        raw_fits_filename: rawFits ?? null,
+      });
+      notify({
+        tone: 'success',
+        title: 'ML Prediction Saved',
+        message: `Stored record ${saved.analysis_id} in Analysis History.`,
+      });
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Failed to Save Prediction',
+        message: extractApiErrorMessage(err),
+      });
     }
   };
 
@@ -904,6 +955,20 @@ export function MachineLearningAnalysisPage() {
                       <p className="text-[11px] leading-relaxed text-amber-200/90">
                         {obsPrediction.prediction.scientific_disclaimer}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleSaveMlPrediction(
+                            obsPrediction.target_query,
+                            obsPrediction.prediction,
+                            obsPrediction.fits_filename
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-[11px] font-medium text-blue-100 transition hover:bg-blue-500/25"
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        Save Prediction to History
+                      </button>
                     </div>
                   </div>
                 ) : null}
@@ -976,6 +1041,19 @@ export function MachineLearningAnalysisPage() {
                     <p className="mt-2 text-[11px] leading-relaxed text-amber-200/90">
                       {manualPrediction.scientific_disclaimer}
                     </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleSaveMlPrediction(
+                          `Manual (P=${mPeriod}d, ${mDepth}ppm)`,
+                          manualPrediction
+                        )
+                      }
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-[11px] font-medium text-blue-100 transition hover:bg-blue-500/25"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      Save Prediction to History
+                    </button>
                   </div>
                 ) : null}
               </div>

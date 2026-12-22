@@ -1,0 +1,46 @@
+{
+  "analysis_id": "ml_20261222_144914_f526b068",
+  "schema_version": "1.0",
+  "created_at": "2026-12-22T14:49:14.372922Z",
+  "analysis_type": "ml_prediction",
+  "target_id": "Manual (P=3.52d, 1450ppm)",
+  "mission": "Custom Simulation",
+  "title": "ML Prediction (XGBoost Classifier) — Manual (P=3.52d, 1450ppm)",
+  "processing_parameters": {
+    "model_id": "xgboost"
+  },
+  "metrics": {
+    "planet_candidate_probability": 0.1053,
+    "false_positive_probability": 0.8947,
+    "predicted_label": "Likely False Positive",
+    "priority_tier": "Low Priority (False-Positive Profile)"
+  },
+  "results": {
+    "used_features": {
+      "log_period": 0.54654,
+      "koi_duration": 3.1,
+      "log_depth": 3.16137,
+      "log_snr": 1.44716,
+      "duty_cycle": 0.0367,
+      "approx_radius_ratio": 0.03808,
+      "depth_per_snr": 51.78571,
+      "koi_impact": 0.25,
+      "log_prad": 0.6396,
+      "koi_teq": null,
+      "koi_steff": 5750,
+      "koi_srad": 1.05,
+      "koi_slogg": null,
+      "koi_kepmag": null
+    },
+    "imputed_features": [
+      "koi_teq",
+      "koi_slogg",
+      "koi_kepmag"
+    ],
+    "scientific_disclaimer": "Scientific Notice: This probability is a machine-learning triage score trained on NASA Kepler KOI physical observables. It prioritizes candidates for follow-up vetting and does NOT confirm a new exoplanet."
+  },
+  "raw_observation_ref": null,
+  "processed_data_ref": null,
+  "notes": null,
+  "record_file": "reports/analyses/20261222_144914__ml_prediction__manual_p_3.52d_1450ppm__ml_20261222_144914_f526b068.json"
+}

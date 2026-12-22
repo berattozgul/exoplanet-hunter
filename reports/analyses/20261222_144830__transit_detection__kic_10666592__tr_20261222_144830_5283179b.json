@@ -1,0 +1,123 @@
+{
+  "analysis_id": "tr_20261222_144830_5283179b",
+  "schema_version": "1.0",
+  "created_at": "2026-12-22T14:48:30.971398Z",
+  "analysis_type": "transit_detection",
+  "target_id": "KIC 10666592",
+  "mission": "Kepler",
+  "title": "BLS Transit — HAT-P-7 b (P=2.204d)",
+  "processing_parameters": {
+    "min_period_days": 1,
+    "max_period_days": 10,
+    "sde_threshold": 7,
+    "detrend_method": "savgol_iterative"
+  },
+  "metrics": {
+    "detected_period_days": 2.20429,
+    "transit_depth_ppm": 6088.7,
+    "transit_duration_hrs": 3.36,
+    "sde": 7.43,
+    "transit_snr": 2151.5
+  },
+  "results": {
+    "vetting": {
+      "sde": 7.43,
+      "transit_snr": 2151.5,
+      "transit_count": 14,
+      "in_transit_cadences": 86,
+      "odd_depth_ppm": 6158.2,
+      "even_depth_ppm": 6019.3,
+      "odd_even_sigma": 24.9,
+      "secondary_depth_ppm": 46.9,
+      "secondary_snr": 17.58,
+      "vetting_status": "Needs Review",
+      "flags": [
+        "Odd-even depth discrepancy (24.9σ) — check for eclipsing binary"
+      ]
+    },
+    "catalog_comparison": {
+      "matched": true,
+      "planet_name": "HAT-P-7 b",
+      "host_star": "HAT-P-7",
+      "catalog_period_days": 2.20474,
+      "detected_period_days": 2.20429,
+      "period_diff_pct": -0.02,
+      "harmonic_match": "1x (Fundamental)",
+      "catalog_duration_hrs": 3.882,
+      "detected_duration_hrs": 3.36,
+      "duration_diff_pct": -13.45,
+      "catalog_depth_ppm": 6000,
+      "detected_depth_ppm": 6088.7,
+      "depth_diff_pct": 1.48,
+      "assessment": "Strong Period Match",
+      "notes": "BLS fundamental period (2.2043 d) matches published NASA Exoplanet Archive value for HAT-P-7 b (2.2047 d, Δ = -0.02%)."
+    },
+    "top_peaks": [
+      {
+        "rank": 1,
+        "period_days": 2.20429,
+        "sde": 7.43,
+        "power": 2150.243,
+        "duration_hrs": 3.36,
+        "depth_ppm": 6088.7,
+        "harmonic_relation": null
+      },
+      {
+        "rank": 2,
+        "period_days": 4.40974,
+        "sde": 5.02,
+        "power": 1514.802,
+        "duration_hrs": 3.36,
+        "depth_ppm": 5905.4,
+        "harmonic_relation": "2x Harmonic"
+      },
+      {
+        "rank": 3,
+        "period_days": 1.102,
+        "sde": 4.7,
+        "power": 1430.837,
+        "duration_hrs": 3.36,
+        "depth_ppm": 2881,
+        "harmonic_relation": "0.5x Sub-harmonic"
+      },
+      {
+        "rank": 4,
+        "period_days": 6.61636,
+        "sde": 4.15,
+        "power": 1283.898,
+        "duration_hrs": 3.36,
+        "depth_ppm": 5841.3,
+        "harmonic_relation": "3x Harmonic"
+      },
+      {
+        "rank": 5,
+        "period_days": 8.82415,
+        "sde": 3.61,
+        "power": 1143.207,
+        "duration_hrs": 3.36,
+        "depth_ppm": 5872.3,
+        "harmonic_relation": null
+      }
+    ]
+  },
+  "raw_observation_ref": {
+    "relative_path": "datasets/raw/fits/kplr010666592-2009166043257_llc.fits",
+    "filename": "kplr010666592-2009166043257_llc.fits",
+    "format": "fits",
+    "sha256": "37faa7dc82fa5d9ec6d794369d93def0d78a49c91e61cf19bb4cafe571bb8f6c",
+    "size_bytes": 192960,
+    "row_count": null,
+    "exists": true
+  },
+  "processed_data_ref": {
+    "relative_path": "datasets/processed/kic_10666592__transit_detection__d61cb02df30c.parquet",
+    "filename": "kic_10666592__transit_detection__d61cb02df30c.parquet",
+    "format": "parquet",
+    "sha256": "e51f52ef6dfac99f14dd1240b5b4f042315c775d407fe8aff6b929e9bd385051",
+    "size_bytes": 12864,
+    "row_count": 750,
+    "exists": true
+  },
+  "notes": null,
+  "record_file": "reports/analyses/20261222_144830__transit_detection__kic_10666592__tr_20261222_144830_5283179b.json"
+}

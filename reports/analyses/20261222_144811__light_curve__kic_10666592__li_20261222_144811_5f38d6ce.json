@@ -1,0 +1,81 @@
+{
+  "analysis_id": "li_20261222_144811_5f38d6ce",
+  "schema_version": "1.0",
+  "created_at": "2026-12-22T14:48:11.658221Z",
+  "analysis_type": "light_curve",
+  "target_id": "KIC 10666592",
+  "mission": "Kepler",
+  "title": "Light Curve — KIC 10666592 (Quarter 0)",
+  "processing_parameters": {
+    "apply_quality_mask": true,
+    "normalization_method": "median",
+    "detrend_method": "savgol_iterative",
+    "window_length": 101,
+    "sigma_clip": 5
+  },
+  "metrics": {
+    "retention_pct": 92.6,
+    "valid_cadences": 438,
+    "pre_detrend_rms_ppm": 323.5,
+    "post_detrend_rms_ppm": 67.9,
+    "detected_variations": 6
+  },
+  "results": {
+    "quality_report": {
+      "total_raw_cadences": 473,
+      "quality_flagged_cadences": 35,
+      "nan_or_inf_cadences": 0,
+      "sigma_clipped_outliers": 0,
+      "valid_cadences": 438,
+      "retention_pct": 92.6,
+      "large_gap_count": 0,
+      "quality_flag_breakdown": {
+        "Detector anomaly": 18,
+        "Cosmic ray in aperture": 16,
+        "Argabrightening": 4
+      },
+      "pre_detrend_rms_ppm": 323.5,
+      "post_detrend_rms_ppm": 67.9,
+      "noise_reduction_pct": 79
+    },
+    "reproducibility": {
+      "fits_filename": "kplr010666592-2009131105131_llc.fits",
+      "fits_sha256": "76fd5040e34fdb191927d8cd0a5c03ca1f621a12cc43111047df66acba6472f9",
+      "apply_quality_mask": true,
+      "normalization_method": "median",
+      "normalization_explanation": "Divides flux by its out-of-transit median (f / median(f)) so baseline brightness equals 1.0. Median normalization is preferred for transit photometry because rare deep dips and flares do not bias the continuum.",
+      "detrend_method": "savgol_iterative",
+      "detrend_explanation": "Iterative transit-masked Savitzky-Golay detrending (3 passes): masks downward excursions below -3σ and linearly bridges them during polynomial trend estimation so genuine planetary transits are preserved.",
+      "window_length": 101,
+      "polyorder": 2,
+      "sigma_upper": 5,
+      "sigma_lower": 500,
+      "software_versions": {
+        "astropy": "6.0.1",
+        "lightkurve": "2.6.0",
+        "scipy": "1.13.1",
+        "numpy": "1.26.4"
+      }
+    }
+  },
+  "raw_observation_ref": {
+    "relative_path": "datasets/raw/fits/kplr010666592-2009131105131_llc.fits",
+    "filename": "kplr010666592-2009131105131_llc.fits",
+    "format": "fits",
+    "sha256": "76fd5040e34fdb191927d8cd0a5c03ca1f621a12cc43111047df66acba6472f9",
+    "size_bytes": 77760,
+    "row_count": null,
+    "exists": true
+  },
+  "processed_data_ref": {
+    "relative_path": "datasets/processed/kic_10666592__light_curve__a854e5f04a34.parquet",
+    "filename": "kic_10666592__light_curve__a854e5f04a34.parquet",
+    "format": "parquet",
+    "sha256": "a50c8d46b9c4fb28f5dbc40a15e974c43515055628ebc317b21f7d29ceaf3dfe",
+    "size_bytes": 19572,
+    "row_count": 438,
+    "exists": true
+  },
+  "notes": null,
+  "record_file": "reports/analyses/20261222_144811__light_curve__kic_10666592__li_20261222_144811_5f38d6ce.json"
+}

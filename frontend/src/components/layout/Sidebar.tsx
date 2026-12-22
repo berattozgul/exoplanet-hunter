@@ -134,7 +134,7 @@ export function Sidebar({
             </span>
           </div>
           <p className="mt-1 font-mono text-[10px] text-slate-500">
-            Phase 2 · UI Foundation
+            NASA Live · File Storage
           </p>
         </div>
       ) : (

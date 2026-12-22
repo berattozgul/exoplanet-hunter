@@ -17,6 +17,7 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { LoadingState } from '../components/ui/LoadingState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatCard } from '../components/ui/StatCard';
+import { useToast } from '../components/ui/ToastProvider';
 import {
   deleteAnalysisRecord,
   extractApiErrorMessage,
@@ -49,6 +50,7 @@ const TYPE_BADGE: Record<AnalysisType, 'blue' | 'violet' | 'emerald' | 'amber'> 
   };
 
 export function ResearchReportsPage() {
+  const { notify } = useToast();
   const [typeFilter, setTypeFilter] = useState<AnalysisType | 'all'>('all');
   const [history, setHistory] = useState<AnalysisSummary[]>([]);
   const [corruptedFiles, setCorruptedFiles] = useState<string[]>([]);
@@ -121,9 +123,16 @@ export function ResearchReportsPage() {
   const handleDelete = async (analysisId: string) => {
     try {
       await deleteAnalysisRecord(analysisId);
+      notify({
+        tone: 'info',
+        title: 'Analysis Record Deleted',
+        message: `Removed ${analysisId} from reports/analyses/.`,
+      });
       await loadHistory();
     } catch (err) {
-      setError(extractApiErrorMessage(err, 'Failed to delete record.'));
+      const msg = extractApiErrorMessage(err, 'Failed to delete record.');
+      setError(msg);
+      notify({ tone: 'error', title: 'Delete Failed', message: msg });
     }
   };
 

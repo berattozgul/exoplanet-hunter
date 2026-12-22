@@ -21,6 +21,7 @@ import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SearchInput } from '../components/ui/SearchInput';
 import { StatCard } from '../components/ui/StatCard';
+import { useToast } from '../components/ui/ToastProvider';
 import {
   extractApiErrorMessage,
   fetchTransitDetection,
@@ -85,6 +86,7 @@ const BLS_PRESETS: BlsPreset[] = [
 ];
 
 export function TransitDetectionPage() {
+  const { notify } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTarget = searchParams.get('target') || 'KIC 10666592';
   const initialCatalog =
@@ -189,7 +191,7 @@ export function TransitDetectionPage() {
     if (!response) return;
     setSavingHistory(true);
     try {
-      await saveAnalysisRecord({
+      const saved = await saveAnalysisRecord({
         analysis_type: 'transit_detection',
         target_id: response.target_query,
         mission: response.fits_metadata.telescope,
@@ -216,7 +218,18 @@ export function TransitDetectionPage() {
         processed_points: response.phase_folded.map((p) => ({ ...p })),
       });
       setSavedNotice(true);
+      notify({
+        tone: 'success',
+        title: 'BLS Transit Analysis Saved',
+        message: `Saved ${saved.analysis_id} with phase-folded Parquet data.`,
+      });
       setTimeout(() => setSavedNotice(false), 3500);
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Failed to Save BLS Result',
+        message: extractApiErrorMessage(err),
+      });
     } finally {
       setSavingHistory(false);
     }

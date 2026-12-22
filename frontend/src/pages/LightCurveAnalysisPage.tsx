@@ -23,11 +23,8 @@ import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SearchInput } from '../components/ui/SearchInput';
 import { StatCard } from '../components/ui/StatCard';
-import {
-  extractApiErrorMessage,
-  fetchLightCurve,
-  saveAnalysisRecord,
-} from '../services/api';
+import { useToast } from '../components/ui/ToastProvider';
+import { extractApiErrorMessage, fetchLightCurve, saveAnalysisRecord } from '../services/api';
 import type { NasaLightCurveResponse, UnusualVariation } from '../types/api';
 
 interface TargetPreset {
@@ -74,6 +71,7 @@ type NormMethod = 'median' | 'mean' | 'ppm';
 type DetrendMethod = 'savgol_iterative' | 'savgol' | 'rolling_median' | 'none';
 
 export function LightCurveAnalysisPage() {
+  const { notify } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTarget = searchParams.get('target') || 'KIC 10666592';
   const initialMission = searchParams.get('mission') || 'Kepler';
@@ -204,6 +202,11 @@ export function LightCurveAnalysisPage() {
     );
     void navigator.clipboard?.writeText(payload);
     setCopiedSpec(true);
+    notify({
+      tone: 'info',
+      title: 'Reproducibility Spec Copied',
+      message: 'Copied FITS SHA-256 and transformation parameters to clipboard.',
+    });
     setTimeout(() => setCopiedSpec(false), 1800);
   };
 
@@ -238,7 +241,18 @@ export function LightCurveAnalysisPage() {
         processed_points: response.points.map((p) => ({ ...p })),
       });
       setSavedAnalysisId(saved.analysis_id);
+      notify({
+        tone: 'success',
+        title: 'Light Curve Analysis Saved',
+        message: `Stored JSON + ${saved.processed_data_ref?.format.toUpperCase() || 'table'} (${saved.analysis_id}).`,
+      });
       setTimeout(() => setSavedAnalysisId(null), 4000);
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Failed to Save Analysis',
+        message: extractApiErrorMessage(err),
+      });
     } finally {
       setSavingHistory(false);
     }
