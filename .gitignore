@@ -22,9 +22,14 @@ dist-ssr/
 .env.*
 !.env.example
 
-# Local cached NASA TAP & MAST FITS downloads
+# Local cached NASA TAP, raw FITS downloads & generated exports
 datasets/cache/
 datasets/fits_cache/
+datasets/raw/fits/*.fits
+datasets/raw/nasa_koi_cumulative.csv
+datasets/processed/*.parquet
+datasets/processed/*.csv
+reports/exports/
 
 # IDE & OS
 .vscode/

@@ -411,3 +411,78 @@ export interface TargetMlPredictionResponse {
   catalog_assessment: string;
   prediction: MlPredictResponse;
 }
+
+export type AnalysisType =
+  | 'light_curve'
+  | 'transit_detection'
+  | 'ml_prediction'
+  | 'target_metadata';
+
+export interface FileReference {
+  relative_path: string;
+  filename: string;
+  format: string;
+  sha256: string | null;
+  size_bytes: number | null;
+  row_count: number | null;
+  exists: boolean;
+}
+
+export interface AnalysisRecordCreate {
+  analysis_type: AnalysisType;
+  target_id: string;
+  mission?: string | null;
+  title?: string | null;
+  processing_parameters: Record<string, unknown>;
+  metrics: Record<string, unknown>;
+  results?: Record<string, unknown>;
+  raw_fits_filename?: string | null;
+  processed_points?: Array<Record<string, unknown>> | null;
+  notes?: string | null;
+}
+
+export interface AnalysisRecord {
+  analysis_id: string;
+  schema_version: string;
+  created_at: string;
+  analysis_type: AnalysisType;
+  target_id: string;
+  mission: string | null;
+  title: string;
+  processing_parameters: Record<string, unknown>;
+  metrics: Record<string, unknown>;
+  results: Record<string, unknown>;
+  raw_observation_ref: FileReference | null;
+  processed_data_ref: FileReference | null;
+  notes: string | null;
+  record_file: string | null;
+}
+
+export interface AnalysisSummary {
+  analysis_id: string;
+  created_at: string;
+  analysis_type: AnalysisType;
+  target_id: string;
+  mission: string | null;
+  title: string;
+  key_metrics: Record<string, unknown>;
+  has_raw_fits: boolean;
+  has_processed_data: boolean;
+  processed_format: string | null;
+  record_file: string;
+}
+
+export interface AnalysisHistoryResponse {
+  total: number;
+  corrupted_files_skipped: string[];
+  analyses: AnalysisSummary[];
+}
+
+export interface StorageStatusResponse {
+  storage_mode: string;
+  parquet_enabled: boolean;
+  directories: Record<string, string>;
+  counts: Record<string, number>;
+  total_raw_fits_mb: number;
+  total_processed_mb: number;
+}

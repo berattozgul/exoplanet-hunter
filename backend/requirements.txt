@@ -11,3 +11,5 @@ sqlalchemy>=2.0.35
 psycopg2-binary>=2.9.9
 alembic>=1.13.3
 pydantic-settings>=2.6.0
+pyarrow>=14.0.0
+pytest>=8.0.0

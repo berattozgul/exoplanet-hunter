@@ -8,6 +8,7 @@ import {
   Orbit,
   RadioTower,
   RefreshCw,
+  Save,
   ShieldAlert,
 } from 'lucide-react';
 import type { PlotlyData, PlotlyLayout } from 'plotly.js-dist-min';
@@ -23,6 +24,7 @@ import { StatCard } from '../components/ui/StatCard';
 import {
   extractApiErrorMessage,
   fetchTransitDetection,
+  saveAnalysisRecord,
 } from '../services/api';
 import type {
   BlsPeakCandidate,
@@ -115,6 +117,8 @@ export function TransitDetectionPage() {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [savingHistory, setSavingHistory] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   const runDetection = useCallback(async () => {
     setLoading(true);
@@ -179,6 +183,43 @@ export function TransitDetectionPage() {
       mission: preset.mission,
       catalog: preset.catalogName,
     });
+  };
+
+  const handleSaveTransit = async () => {
+    if (!response) return;
+    setSavingHistory(true);
+    try {
+      await saveAnalysisRecord({
+        analysis_type: 'transit_detection',
+        target_id: response.target_query,
+        mission: response.fits_metadata.telescope,
+        title: `BLS Transit — ${response.catalog_comparison.planet_name || response.target_query} (P=${response.detected_period_days.toFixed(3)}d)`,
+        processing_parameters: {
+          min_period_days: response.min_period_days,
+          max_period_days: response.max_period_days,
+          sde_threshold: response.sde_threshold,
+          detrend_method: response.detrend_method,
+        },
+        metrics: {
+          detected_period_days: response.detected_period_days,
+          transit_depth_ppm: response.transit_depth_ppm,
+          transit_duration_hrs: response.transit_duration_hrs,
+          sde: response.vetting.sde,
+          transit_snr: response.vetting.transit_snr,
+        },
+        results: {
+          vetting: response.vetting,
+          catalog_comparison: response.catalog_comparison,
+          top_peaks: response.top_peaks,
+        },
+        raw_fits_filename: response.fits_metadata.filename,
+        processed_points: response.phase_folded.map((p) => ({ ...p })),
+      });
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 3500);
+    } finally {
+      setSavingHistory(false);
+    }
   };
 
   // 1. Plotly BLS Periodogram traces
@@ -555,6 +596,24 @@ export function TransitDetectionPage() {
             ) : (
               <Badge variant="blue">Astropy BLS Live</Badge>
             )}
+            <button
+              type="button"
+              onClick={() => void handleSaveTransit()}
+              disabled={loading || savingHistory || !response}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+            >
+              {savedNotice ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                  Saved
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" />
+                  {savingHistory ? 'Saving...' : 'Save to History'}
+                </>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => void runDetection()}

@@ -37,7 +37,7 @@ from app.ml.features import (
 )
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
-DATASET_PATH = PROJECT_ROOT / "datasets" / "nasa_koi_cumulative.csv"
+DATASET_PATH = Path(settings.datasets_raw_dir) / "nasa_koi_cumulative.csv"
 REPORT_MD_PATH = PROJECT_ROOT / "reports" / "ml_evaluation_report.md"
 
 KOI_SELECT_COLUMNS = ",".join(["kepid", "kepoi_name", "koi_disposition", *RAW_KOI_COLUMNS])

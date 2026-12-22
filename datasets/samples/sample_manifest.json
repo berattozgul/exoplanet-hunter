@@ -1,0 +1,33 @@
+{
+  "description": "Verified real NASA Kepler and TESS benchmark targets for reproducible light curve, BLS, and ML workflows.",
+  "targets": [
+    {
+      "name": "HAT-P-7 b",
+      "kic_id": "KIC 10666592",
+      "mission": "Kepler",
+      "published_period_days": 2.204735,
+      "published_depth_ppm": 6000.0
+    },
+    {
+      "name": "Kepler-6 b",
+      "kic_id": "KIC 10874614",
+      "mission": "Kepler",
+      "published_period_days": 3.2347,
+      "published_depth_ppm": 10814.1
+    },
+    {
+      "name": "Kepler-8 b",
+      "kic_id": "KIC 6922244",
+      "mission": "Kepler",
+      "published_period_days": 3.5225,
+      "published_depth_ppm": 9145.7
+    },
+    {
+      "name": "Kepler-10 b",
+      "kic_id": "KIC 11904151",
+      "tic_id": "TIC 377780790",
+      "mission": "Kepler / TESS",
+      "published_period_days": 0.837491
+    }
+  ]
+}

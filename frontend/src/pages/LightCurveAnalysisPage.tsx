@@ -8,6 +8,7 @@ import {
   Layers,
   RefreshCw,
   RotateCcw,
+  Save,
   ShieldCheck,
   Sliders,
   Sparkles,
@@ -22,7 +23,11 @@ import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
 import { PageHeader } from '../components/ui/PageHeader';
 import { SearchInput } from '../components/ui/SearchInput';
 import { StatCard } from '../components/ui/StatCard';
-import { extractApiErrorMessage, fetchLightCurve } from '../services/api';
+import {
+  extractApiErrorMessage,
+  fetchLightCurve,
+  saveAnalysisRecord,
+} from '../services/api';
 import type { NasaLightCurveResponse, UnusualVariation } from '../types/api';
 
 interface TargetPreset {
@@ -103,6 +108,8 @@ export function LightCurveAnalysisPage() {
     null
   );
   const [copiedSpec, setCopiedSpec] = useState(false);
+  const [savingHistory, setSavingHistory] = useState(false);
+  const [savedAnalysisId, setSavedAnalysisId] = useState<string | null>(null);
 
   const [response, setResponse] = useState<NasaLightCurveResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -198,6 +205,43 @@ export function LightCurveAnalysisPage() {
     void navigator.clipboard?.writeText(payload);
     setCopiedSpec(true);
     setTimeout(() => setCopiedSpec(false), 1800);
+  };
+
+  const handleSaveToHistory = async () => {
+    if (!response) return;
+    setSavingHistory(true);
+    try {
+      const saved = await saveAnalysisRecord({
+        analysis_type: 'light_curve',
+        target_id: response.target_query,
+        mission: response.fits_metadata.telescope,
+        title: `Light Curve — ${response.fits_metadata.object_name || response.target_query} (${response.fits_metadata.sector_or_quarter || 'MAST'})`,
+        processing_parameters: {
+          apply_quality_mask: applyQualityMask,
+          normalization_method: normMethod,
+          detrend_method: detrendMethod,
+          window_length: windowLength,
+          sigma_clip: sigmaClip,
+        },
+        metrics: {
+          retention_pct: response.quality_report.retention_pct,
+          valid_cadences: response.quality_report.valid_cadences,
+          pre_detrend_rms_ppm: response.quality_report.pre_detrend_rms_ppm,
+          post_detrend_rms_ppm: response.quality_report.post_detrend_rms_ppm,
+          detected_variations: response.unusual_variations.length,
+        },
+        results: {
+          quality_report: response.quality_report,
+          reproducibility: response.reproducibility,
+        },
+        raw_fits_filename: response.fits_metadata.filename,
+        processed_points: response.points.map((p) => ({ ...p })),
+      });
+      setSavedAnalysisId(saved.analysis_id);
+      setTimeout(() => setSavedAnalysisId(null), 4000);
+    } finally {
+      setSavingHistory(false);
+    }
   };
 
   // Build interactive Plotly light curve traces
@@ -533,6 +577,24 @@ export function LightCurveAnalysisPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="emerald">Real NASA FITS</Badge>
+            <button
+              type="button"
+              onClick={() => void handleSaveToHistory()}
+              disabled={loading || savingHistory || !response}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+            >
+              {savedAnalysisId ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-300" />
+                  Saved
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" />
+                  {savingHistory ? 'Saving...' : 'Save to History'}
+                </>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => void loadLightCurve()}
