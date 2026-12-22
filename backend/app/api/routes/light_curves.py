@@ -15,17 +15,17 @@ router = APIRouter(prefix="/light-curves", tags=["light-curves"])
 @router.get(
     "/{target_id}",
     response_model=LightCurveResponse,
-    summary="Download and process a real MAST FITS light curve",
+    summary="Download, clean, normalize, detrend, and analyze a real Kepler/TESS FITS light curve",
 )
 def get_light_curve(
     target_id: str,
     mission: Optional[str] = Query(
         default=None,
-        description="Optional mission filter (TESS, Kepler, K2)",
+        description="Optional mission filter (Kepler, TESS, K2)",
     ),
     author: Optional[str] = Query(
         default=None,
-        description="Optional pipeline author (e.g., SPOC, Kepler, K2, QLP)",
+        description="Optional pipeline author (e.g., Kepler, SPOC, K2, QLP)",
     ),
     sector: Optional[int] = Query(
         default=None,
@@ -42,30 +42,51 @@ def get_light_curve(
         ge=0,
         description="Specific MAST observation index from available_observations",
     ),
+    apply_quality_mask: bool = Query(
+        default=True,
+        description="Exclude cadences with non-zero Kepler/TESS QUALITY flags",
+    ),
+    normalization_method: str = Query(
+        default="median",
+        pattern="^(median|mean|ppm)$",
+        description="Flux normalization method: median, mean, or ppm",
+    ),
+    detrend_method: str = Query(
+        default="savgol_iterative",
+        pattern="^(savgol_iterative|savgol|rolling_median|none)$",
+        description="Detrending method (savgol_iterative preserves planetary transit dips)",
+    ),
     flatten: bool = Query(
         default=True,
-        description="Apply Savitzky-Golay detrending to isolate transit dips",
+        description="Backward-compatible toggle; setting false forces detrend_method=none",
     ),
     window_length: int = Query(
         default=101,
         ge=5,
         le=1001,
-        description="Savitzky-Golay odd window length in cadences",
+        description="Odd window length in cadences for detrending",
+    ),
+    polyorder: int = Query(
+        default=2,
+        ge=1,
+        le=4,
+        description="Polynomial order for Savitzky-Golay detrending",
     ),
     sigma: float = Query(
         default=5.0,
         ge=1.5,
         le=15.0,
-        description="Upper sigma-clipping outlier threshold",
+        description="Upper sigma-clipping outlier threshold (downward transits are protected)",
     ),
     max_points: int = Query(
-        default=1000,
+        default=1500,
         ge=100,
         le=5000,
         description="Maximum points returned in JSON (downsampled cleanly if exceeded)",
     ),
 ) -> LightCurveResponse:
-    """Download FITS light curve from NASA MAST, inspect via Astropy, and clean via Lightkurve."""
+    """Download FITS light curve from NASA MAST, inspect via Astropy, and run scientific analysis."""
+    effective_detrend = detrend_method if flatten else "none"
     try:
         return mast_lightcurve_service.fetch_and_process_light_curve(
             target_name=target_id,
@@ -74,8 +95,11 @@ def get_light_curve(
             sector=sector,
             quarter=quarter,
             observation_index=observation_index,
-            flatten=flatten,
+            apply_quality_mask=apply_quality_mask,
+            normalization_method=normalization_method,
+            detrend_method=effective_detrend,
             window_length=window_length,
+            polyorder=polyorder,
             sigma=sigma,
             max_points=max_points,
         )

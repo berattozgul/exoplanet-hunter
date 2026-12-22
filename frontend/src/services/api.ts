@@ -78,8 +78,12 @@ export interface FetchLightCurveParams {
   sector?: number;
   quarter?: number;
   observation_index?: number;
+  apply_quality_mask?: boolean;
+  normalization_method?: 'median' | 'mean' | 'ppm';
+  detrend_method?: 'savgol_iterative' | 'savgol' | 'rolling_median' | 'none';
   flatten?: boolean;
   window_length?: number;
+  polyorder?: number;
   sigma?: number;
   max_points?: number;
 }

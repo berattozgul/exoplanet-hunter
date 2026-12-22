@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -95,16 +95,78 @@ class LightCurveStats(BaseModel):
     raw_cadences: int
     valid_cadences: int
     returned_points: int
+    removed_quality_flags: int = 0
     removed_nans: int
     removed_outliers: int
+    retention_pct: float = 100.0
     downsampled: bool
     baseline_days: Optional[float] = None
     cadence_seconds: Optional[float] = None
     median_flux: Optional[float] = None
+    raw_rms_ppm: Optional[float] = None
     rms_ppm: Optional[float] = None
     flattened: bool
+    normalization_method: str = "median"
+    detrend_method: str = "savgol_iterative"
     window_length_used: Optional[int] = None
     sigma_clip: Optional[float] = None
+
+
+class DataQualityReport(BaseModel):
+    """Structured data quality accounting for Kepler/TESS FITS observations."""
+
+    total_raw_cadences: int
+    quality_flagged_cadences: int
+    nan_or_inf_cadences: int
+    sigma_clipped_outliers: int
+    valid_cadences: int
+    retention_pct: float
+    large_gap_count: int
+    quality_flag_breakdown: Dict[str, int] = Field(default_factory=dict)
+    pre_detrend_rms_ppm: Optional[float] = None
+    post_detrend_rms_ppm: Optional[float] = None
+    noise_reduction_pct: Optional[float] = None
+
+
+class UnusualVariation(BaseModel):
+    """Detected brightness anomaly classified as potential astronomical signal or instrumental noise."""
+
+    id: str
+    time: float
+    start_time: float
+    end_time: float
+    duration_hrs: float
+    cadence_count: int
+    amplitude_ppm: float
+    direction: str
+    significance_sigma: float
+    classification: str
+    subtype: str
+    rationale: str
+
+
+class FluxHistogramBin(BaseModel):
+    """Single histogram bin of detrended residual flux in ppm."""
+
+    bin_center_ppm: float
+    count: int
+
+
+class ReproducibilityMetadata(BaseModel):
+    """Deterministic provenance and scientific transformation record."""
+
+    fits_filename: str
+    fits_sha256: Optional[str] = None
+    apply_quality_mask: bool
+    normalization_method: str
+    normalization_explanation: str
+    detrend_method: str
+    detrend_explanation: str
+    window_length: Optional[int] = None
+    polyorder: int = 2
+    sigma_upper: float
+    sigma_lower: float
+    software_versions: Dict[str, str] = Field(default_factory=dict)
 
 
 class LightCurvePoint(BaseModel):
@@ -113,6 +175,7 @@ class LightCurvePoint(BaseModel):
     time: float
     raw_flux: Optional[float] = None
     pdcsap_flux: Optional[float] = None
+    trend_flux: Optional[float] = None
     flattened_flux: Optional[float] = None
     flux_error: Optional[float] = None
 
@@ -123,8 +186,13 @@ class LightCurveResponse(BaseModel):
     source: str = "NASA MAST (Lightkurve + Astropy FITS)"
     target_query: str
     time_unit: str
+    flux_unit: str = "Normalized Relative Flux"
     fits_metadata: FitsHeaderMetadata
     stats: LightCurveStats
+    quality_report: DataQualityReport
+    reproducibility: ReproducibilityMetadata
+    unusual_variations: List[UnusualVariation] = Field(default_factory=list)
+    flux_histogram: List[FluxHistogramBin] = Field(default_factory=list)
     available_observations: List[MastObservationSummary] = Field(default_factory=list)
     points: List[LightCurvePoint]
     retrieved_at: datetime

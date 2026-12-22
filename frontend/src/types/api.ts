@@ -85,22 +85,77 @@ export interface LightCurveStats {
   raw_cadences: number;
   valid_cadences: number;
   returned_points: number;
+  removed_quality_flags: number;
   removed_nans: number;
   removed_outliers: number;
+  retention_pct: number;
   downsampled: boolean;
   baseline_days: number | null;
   cadence_seconds: number | null;
   median_flux: number | null;
+  raw_rms_ppm: number | null;
   rms_ppm: number | null;
   flattened: boolean;
+  normalization_method: string;
+  detrend_method: string;
   window_length_used: number | null;
   sigma_clip: number | null;
+}
+
+export interface DataQualityReport {
+  total_raw_cadences: number;
+  quality_flagged_cadences: number;
+  nan_or_inf_cadences: number;
+  sigma_clipped_outliers: number;
+  valid_cadences: number;
+  retention_pct: number;
+  large_gap_count: number;
+  quality_flag_breakdown: Record<string, number>;
+  pre_detrend_rms_ppm: number | null;
+  post_detrend_rms_ppm: number | null;
+  noise_reduction_pct: number | null;
+}
+
+export interface UnusualVariation {
+  id: string;
+  time: number;
+  start_time: number;
+  end_time: number;
+  duration_hrs: number;
+  cadence_count: number;
+  amplitude_ppm: number;
+  direction: 'dip' | 'brightening' | string;
+  significance_sigma: number;
+  classification: string;
+  subtype: string;
+  rationale: string;
+}
+
+export interface FluxHistogramBin {
+  bin_center_ppm: number;
+  count: number;
+}
+
+export interface ReproducibilityMetadata {
+  fits_filename: string;
+  fits_sha256: string | null;
+  apply_quality_mask: boolean;
+  normalization_method: string;
+  normalization_explanation: string;
+  detrend_method: string;
+  detrend_explanation: string;
+  window_length: number | null;
+  polyorder: number;
+  sigma_upper: number;
+  sigma_lower: number;
+  software_versions: Record<string, string>;
 }
 
 export interface NasaLightCurvePoint {
   time: number;
   raw_flux: number | null;
   pdcsap_flux: number | null;
+  trend_flux: number | null;
   flattened_flux: number | null;
   flux_error: number | null;
 }
@@ -109,8 +164,13 @@ export interface NasaLightCurveResponse {
   source: string;
   target_query: string;
   time_unit: string;
+  flux_unit: string;
   fits_metadata: FitsHeaderMetadata;
   stats: LightCurveStats;
+  quality_report: DataQualityReport;
+  reproducibility: ReproducibilityMetadata;
+  unusual_variations: UnusualVariation[];
+  flux_histogram: FluxHistogramBin[];
   available_observations: MastObservationSummary[];
   points: NasaLightCurvePoint[];
   retrieved_at: string;

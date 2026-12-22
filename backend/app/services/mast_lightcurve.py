@@ -14,6 +14,7 @@ import requests
 
 from app.core.config import settings
 from app.schemas.astronomy import (
+    DataQualityReport,
     FitsHeaderMetadata,
     LightCurvePoint,
     LightCurveResponse,
@@ -24,6 +25,16 @@ from app.services.exceptions import (
     ExternalArchiveError,
     ObservationUnavailableError,
     TargetNotFoundError,
+)
+from app.services.light_curve_analysis import (
+    build_flux_histogram,
+    build_reproducibility_metadata,
+    compute_file_sha256,
+    detect_unusual_variations,
+    detrend_light_curve,
+    normalize_flux_array,
+    robust_sigma_mad,
+    summarize_quality_flags,
 )
 from app.services.nasa_archive import nasa_archive_service
 
@@ -68,7 +79,6 @@ def _extract_year_from_mjd(t_min: Any) -> Optional[int]:
     val = _clean_float(t_min)
     if val is None or val <= 0:
         return None
-    # Approximate Gregorian year from MJD (MJD 51544.0 = 2000-01-01)
     return int(2000 + (val - 51544.0) / 365.25)
 
 
@@ -152,20 +162,23 @@ def _extract_column_array(lc: Any, candidates: List[str]) -> Optional[np.ndarray
     return None
 
 
-def _normalize_array(arr: Optional[np.ndarray]) -> Optional[np.ndarray]:
-    if arr is None:
-        return None
-    finite = arr[np.isfinite(arr)]
-    if finite.size == 0:
-        return None
-    med = float(np.nanmedian(finite))
-    if not math.isfinite(med) or med == 0.0:
-        return None
-    return arr / med
+def _extract_quality_array(lc: Any) -> Optional[np.ndarray]:
+    for col in ("quality", "QUALITY"):
+        if col in lc.colnames:
+            raw = lc[col]
+            if hasattr(raw, "value"):
+                raw = raw.value
+            if np.ma.isMaskedArray(raw):
+                raw = np.ma.filled(raw, 0)
+            try:
+                return np.asarray(raw, dtype=np.int64)
+            except (TypeError, ValueError):
+                return None
+    return None
 
 
 class MastLightCurveService:
-    """Fast, resilient NASA MAST client with Astropy FITS inspection & Lightkurve processing."""
+    """Fast, resilient NASA MAST client with Astropy FITS inspection & scientific light curve analysis."""
 
     def __init__(self) -> None:
         self.cache_dir = Path(settings.cache_dir)
@@ -198,7 +211,37 @@ class MastLightCurveService:
         except OSError:
             pass
 
-    def _resolve_mast_target_names(self, target_name: str) -> Tuple[List[str], str]:
+    def _lookup_kic_from_tic(self, tic_num: str) -> Optional[str]:
+        """Resolve Kepler Input Catalog (kplrXXXXXXXXX) ID from a TIC ID via MAST TIC catalog."""
+        try:
+            payload = json.dumps(
+                {
+                    "service": "Mast.Catalogs.Filtered.Tic",
+                    "format": "json",
+                    "params": {
+                        "columns": "ID,KIC",
+                        "filters": [{"paramName": "ID", "values": [int(tic_num)]}],
+                    },
+                    "pagesize": 1,
+                    "page": 1,
+                }
+            )
+            r = requests.post(
+                MAST_INVOKE_URL,
+                data={"request": payload},
+                timeout=min(self.timeout, 12),
+            )
+            if r.status_code == 200:
+                rows = r.json().get("data") or []
+                if rows and rows[0].get("KIC"):
+                    return f"kplr{int(rows[0]['KIC']):09d}"
+        except (requests.RequestException, ValueError, TypeError):
+            pass
+        return None
+
+    def _resolve_mast_target_names(
+        self, target_name: str, prefer_kepler: bool = False
+    ) -> Tuple[List[str], str]:
         """Resolve a star/planet name or catalog ID into indexed MAST target_name values."""
         cleaned = target_name.strip()
         candidates: List[str] = []
@@ -207,6 +250,10 @@ class MastLightCurveService:
         if tic_match:
             tic_num = tic_match.group(1).lstrip("0") or "0"
             candidates.append(tic_num)
+            if prefer_kepler:
+                kplr = self._lookup_kic_from_tic(tic_num)
+                if kplr:
+                    candidates.insert(0, kplr)
             return candidates, f"TIC {tic_num}"
 
         kic_match = KIC_RE.match(cleaned)
@@ -225,20 +272,27 @@ class MastLightCurveService:
             candidates.append(cleaned)
             return candidates, cleaned
 
-        # Look up official TIC ID from NASA Exoplanet Archive (cached & fast)
         host_guess = _strip_planet_suffix(cleaned)
+        resolved_tic: Optional[str] = None
         try:
             primary, _ = nasa_archive_service.get_target_detail(cleaned)
             if primary.tic_id:
                 m = TIC_RE.match(primary.tic_id.strip())
                 if m:
-                    candidates.append(m.group(1).lstrip("0") or "0")
+                    resolved_tic = m.group(1).lstrip("0") or "0"
+                    candidates.append(resolved_tic)
             if primary.host_star:
                 host_guess = primary.host_star
+            if primary.mission == "Kepler":
+                prefer_kepler = True
         except (TargetNotFoundError, ExternalArchiveError):
             pass
 
-        # Also query MAST TIC catalog if we still don't have a numeric catalog ID
+        if prefer_kepler and resolved_tic:
+            kplr = self._lookup_kic_from_tic(resolved_tic)
+            if kplr:
+                candidates.insert(0, kplr)
+
         if not candidates:
             try:
                 lookup_payload = json.dumps(
@@ -279,191 +333,18 @@ class MastLightCurveService:
                             if rt.status_code == 200:
                                 tic_rows = rt.json().get("data") or []
                                 for row in tic_rows:
-                                    if row.get("ID"):
-                                        candidates.append(str(row["ID"]))
                                     if row.get("KIC"):
                                         candidates.append(
                                             f"kplr{int(row['KIC']):09d}"
                                         )
+                                    if row.get("ID"):
+                                        candidates.append(str(row["ID"]))
             except requests.RequestException:
                 pass
 
-        # Always include normalized raw name as fallback
         if host_guess not in candidates:
             candidates.append(host_guess)
         return list(dict.fromkeys(candidates)), host_guess
-
-    def _query_mast_caom(
-        self,
-        target_name: str,
-        mission: Optional[str] = None,
-        author: Optional[str] = None,
-        sector: Optional[int] = None,
-        quarter: Optional[int] = None,
-    ) -> Tuple[List[Dict[str, Any]], str]:
-        """Query official NASA MAST CAOM database indexed by target_name (~0.7s)."""
-        mast_names, resolved_label = self._resolve_mast_target_names(target_name)
-        cache_key = json.dumps(
-            {
-                "names": mast_names,
-                "mission": mission,
-                "author": author,
-                "sector": sector,
-                "quarter": quarter,
-            },
-            sort_keys=True,
-        )
-        cached = self._read_search_cache(cache_key)
-        if cached is not None:
-            return cached, resolved_label
-
-        filters: List[Dict[str, Any]] = [
-            {"paramName": "target_name", "values": mast_names},
-            {"paramName": "dataproduct_type", "values": ["timeseries"]},
-        ]
-
-        if mission and mission.strip().upper() != "ALL":
-            m_upper = mission.strip().upper()
-            if m_upper == "TESS":
-                filters.append({"paramName": "obs_collection", "values": ["TESS"]})
-            elif m_upper == "KEPLER":
-                filters.append({"paramName": "obs_collection", "values": ["Kepler"]})
-            elif m_upper == "K2":
-                filters.append({"paramName": "obs_collection", "values": ["K2"]})
-        else:
-            filters.append(
-                {
-                    "paramName": "obs_collection",
-                    "values": ["TESS", "Kepler", "K2"],
-                }
-            )
-
-        if author and author.strip():
-            filters.append(
-                {"paramName": "provenance_name", "values": [author.strip()]}
-            )
-
-        payload = json.dumps(
-            {
-                "service": "Mast.Caom.Filtered",
-                "format": "json",
-                "params": {
-                    "columns": (
-                        "obs_id,obs_collection,provenance_name,target_name,"
-                        "t_exptime,t_min,dataURL"
-                    ),
-                    "filters": filters,
-                },
-                "pagesize": 40,
-                "page": 1,
-            }
-        )
-
-        try:
-            response = requests.post(
-                MAST_INVOKE_URL,
-                data={"request": payload},
-                timeout=self.timeout,
-                headers={"User-Agent": "ExoplanetHunter/0.2 (NASA MAST Client)"},
-            )
-        except requests.Timeout as exc:
-            raise ExternalArchiveError(
-                "NASA MAST CAOM observation query timed out."
-            ) from exc
-        except requests.RequestException as exc:
-            raise ExternalArchiveError(
-                f"Failed to contact NASA MAST archive: {exc}"
-            ) from exc
-
-        if response.status_code != 200:
-            raise ExternalArchiveError(
-                f"NASA MAST returned HTTP {response.status_code}."
-            )
-
-        try:
-            body = response.json()
-        except ValueError as exc:
-            raise ExternalArchiveError(
-                "NASA MAST returned invalid JSON."
-            ) from exc
-
-        raw_rows = body.get("data") or []
-        # Keep rows that have a downloadable FITS light curve dataURL
-        fits_rows = [
-            row
-            for row in raw_rows
-            if isinstance(row.get("dataURL"), str)
-            and row["dataURL"].lower().endswith(".fits")
-        ]
-
-        # Direct NASA/STScI Kepler archive lookup for KIC/kplr targets (CAOM bundles Kepler by quarter)
-        kplr_targets = [n for n in mast_names if n.lower().startswith("kplr") and len(n) == 13]
-        if not fits_rows and kplr_targets and (not mission or mission.strip().upper() in ("ALL", "KEPLER")):
-            fits_rows = self._query_kepler_archive_index(kplr_targets[0])
-
-        # Optional sector / quarter filtering on obs_id / dataURL
-        if sector is not None:
-            sector_tag = f"-s{sector:04d}-"
-            fits_rows = [
-                r
-                for r in fits_rows
-                if sector_tag in str(r.get("obs_id", "")).lower()
-                or sector_tag in str(r.get("dataURL", "")).lower()
-            ]
-        if quarter is not None:
-            # Kepler files encode timestamps; keep Kepler rows sorted chronologically
-            kepler_rows = [
-                r
-                for r in fits_rows
-                if str(r.get("obs_collection", "")).upper() == "KEPLER"
-            ]
-            if kepler_rows:
-                kepler_rows.sort(key=lambda r: float(r.get("t_min") or 0))
-                if 0 <= quarter < len(kepler_rows):
-                    fits_rows = [kepler_rows[quarter]]
-                else:
-                    fits_rows = kepler_rows
-
-        # Sort preferred official pipelines first (120s SPOC, Kepler, K2, then others)
-        def _rank(row: Dict[str, Any]) -> Tuple[int, float]:
-            prov = str(row.get("provenance_name") or "").upper()
-            exptime = float(row.get("t_exptime") or 9999)
-            if prov == "SPOC" and abs(exptime - 120.0) < 10:
-                return (0, exptime)
-            if prov in ("KEPLER", "K2", "SPOC"):
-                return (1, exptime)
-            return (2, exptime)
-
-        fits_rows.sort(key=_rank)
-        if fits_rows:
-            self._write_search_cache(cache_key, fits_rows)
-        return fits_rows, resolved_label
-
-    def _rows_to_summaries(
-        self, rows: List[Dict[str, Any]], max_items: int = 25
-    ) -> List[MastObservationSummary]:
-        summaries: List[MastObservationSummary] = []
-        for idx, row in enumerate(rows[:max_items]):
-            obs_collection = str(row.get("obs_collection") or "Unknown")
-            obs_id = str(row.get("obs_id") or "")
-            sec_match = SECTOR_RE.search(obs_id)
-            mission_label = (
-                f"{obs_collection} Sector {int(sec_match.group(1))}"
-                if sec_match
-                else obs_collection
-            )
-            summaries.append(
-                MastObservationSummary(
-                    index=idx,
-                    mission=mission_label,
-                    author=row.get("provenance_name"),
-                    year=_extract_year_from_mjd(row.get("t_min")),
-                    exptime_sec=_clean_float(row.get("t_exptime"), 1),
-                    target_name=str(row.get("target_name") or ""),
-                    distance_arcsec=0.0,
-                )
-            )
-        return summaries
 
     def _query_kepler_archive_index(self, kplr_name: str) -> List[Dict[str, Any]]:
         """List official Kepler long-cadence FITS light curves from STScI MAST HTTP archive."""
@@ -487,7 +368,7 @@ class MastLightCurveService:
             year_val = int(year_match.group(1)) if year_match else None
             rows.append(
                 {
-                    "obs_id": fname.replace(".fits", ""),
+                    "obs_id": f"{fname.replace('.fits', '')} (Q{idx})",
                     "obs_collection": "Kepler",
                     "provenance_name": "Kepler",
                     "target_name": kplr_name,
@@ -499,8 +380,188 @@ class MastLightCurveService:
             )
         return rows
 
+    def _query_mast_caom(
+        self,
+        target_name: str,
+        mission: Optional[str] = None,
+        author: Optional[str] = None,
+        sector: Optional[int] = None,
+        quarter: Optional[int] = None,
+    ) -> Tuple[List[Dict[str, Any]], str]:
+        """Query official NASA MAST CAOM & STScI Kepler archives for downloadable FITS files."""
+        want_kepler = bool(mission and mission.strip().upper() == "KEPLER") or quarter is not None
+        mast_names, resolved_label = self._resolve_mast_target_names(
+            target_name, prefer_kepler=want_kepler
+        )
+        cache_key = json.dumps(
+            {
+                "names": mast_names,
+                "mission": mission,
+                "author": author,
+                "sector": sector,
+                "quarter": quarter,
+            },
+            sort_keys=True,
+        )
+        cached = self._read_search_cache(cache_key)
+        if cached is not None:
+            return cached, resolved_label
+
+        fits_rows: List[Dict[str, Any]] = []
+        kplr_targets = [
+            n for n in mast_names if n.lower().startswith("kplr") and len(n) == 13
+        ]
+
+        # Include official Kepler long-cadence quarters whenever a KIC ID is known
+        if kplr_targets and (
+            not mission or mission.strip().upper() in ("ALL", "KEPLER")
+        ):
+            kepler_rows = self._query_kepler_archive_index(kplr_targets[0])
+            fits_rows.extend(kepler_rows)
+
+        # Query MAST CAOM for TESS / K2 (or Kepler if not already found)
+        if not want_kepler or not fits_rows:
+            filters: List[Dict[str, Any]] = [
+                {"paramName": "target_name", "values": mast_names},
+                {"paramName": "dataproduct_type", "values": ["timeseries"]},
+            ]
+
+            if mission and mission.strip().upper() != "ALL":
+                m_upper = mission.strip().upper()
+                if m_upper == "TESS":
+                    filters.append(
+                        {"paramName": "obs_collection", "values": ["TESS"]}
+                    )
+                elif m_upper == "KEPLER":
+                    filters.append(
+                        {"paramName": "obs_collection", "values": ["Kepler"]}
+                    )
+                elif m_upper == "K2":
+                    filters.append(
+                        {"paramName": "obs_collection", "values": ["K2"]}
+                    )
+            else:
+                filters.append(
+                    {
+                        "paramName": "obs_collection",
+                        "values": ["TESS", "Kepler", "K2"],
+                    }
+                )
+
+            if author and author.strip():
+                filters.append(
+                    {"paramName": "provenance_name", "values": [author.strip()]}
+                )
+
+            payload = json.dumps(
+                {
+                    "service": "Mast.Caom.Filtered",
+                    "format": "json",
+                    "params": {
+                        "columns": (
+                            "obs_id,obs_collection,provenance_name,target_name,"
+                            "t_exptime,t_min,dataURL"
+                        ),
+                        "filters": filters,
+                    },
+                    "pagesize": 40,
+                    "page": 1,
+                }
+            )
+
+            try:
+                response = requests.post(
+                    MAST_INVOKE_URL,
+                    data={"request": payload},
+                    timeout=self.timeout,
+                    headers={"User-Agent": "ExoplanetHunter/0.2 (NASA MAST Client)"},
+                )
+                if response.status_code == 200:
+                    raw_rows = response.json().get("data") or []
+                    caom_fits = [
+                        row
+                        for row in raw_rows
+                        if isinstance(row.get("dataURL"), str)
+                        and row["dataURL"].lower().endswith(".fits")
+                    ]
+                    fits_rows.extend(caom_fits)
+            except (requests.RequestException, ValueError) as exc:
+                if not fits_rows:
+                    raise ExternalArchiveError(
+                        f"Failed to contact NASA MAST archive: {exc}"
+                    ) from exc
+
+        if sector is not None:
+            sector_tag = f"-s{sector:04d}-"
+            fits_rows = [
+                r
+                for r in fits_rows
+                if sector_tag in str(r.get("obs_id", "")).lower()
+                or sector_tag in str(r.get("dataURL", "")).lower()
+            ]
+
+        if quarter is not None:
+            kepler_only = [
+                r
+                for r in fits_rows
+                if str(r.get("obs_collection", "")).upper() == "KEPLER"
+            ]
+            if kepler_only:
+                if 0 <= quarter < len(kepler_only):
+                    fits_rows = [kepler_only[quarter]]
+                else:
+                    fits_rows = kepler_only
+
+        def _rank(row: Dict[str, Any]) -> Tuple[int, float]:
+            prov = str(row.get("provenance_name") or "").upper()
+            exptime = float(row.get("t_exptime") or 9999)
+            if want_kepler and prov == "KEPLER":
+                return (0, float(row.get("quarter_index", 0)))
+            if prov == "KEPLER":
+                # Prefer a full 90-day science quarter (Q1+) over commissioning Q0 when available
+                q_idx = int(row.get("quarter_index", 0))
+                return (0 if q_idx >= 1 else 1, float(q_idx))
+            if prov == "SPOC" and abs(exptime - 120.0) < 10:
+                return (0, exptime)
+            if prov in ("K2", "SPOC"):
+                return (1, exptime)
+            return (2, exptime)
+
+        fits_rows.sort(key=_rank)
+        if fits_rows:
+            self._write_search_cache(cache_key, fits_rows)
+        return fits_rows, resolved_label
+
+    def _rows_to_summaries(
+        self, rows: List[Dict[str, Any]], max_items: int = 25
+    ) -> List[MastObservationSummary]:
+        summaries: List[MastObservationSummary] = []
+        for idx, row in enumerate(rows[:max_items]):
+            obs_collection = str(row.get("obs_collection") or "Unknown")
+            obs_id = str(row.get("obs_id") or "")
+            sec_match = SECTOR_RE.search(obs_id)
+            if sec_match:
+                mission_label = f"{obs_collection} Sector {int(sec_match.group(1))}"
+            elif "quarter_index" in row:
+                mission_label = f"Kepler Quarter {row['quarter_index']}"
+            else:
+                mission_label = obs_collection
+
+            summaries.append(
+                MastObservationSummary(
+                    index=idx,
+                    mission=mission_label,
+                    author=row.get("provenance_name"),
+                    year=_extract_year_from_mjd(row.get("t_min")),
+                    exptime_sec=_clean_float(row.get("t_exptime"), 1),
+                    target_name=str(row.get("target_name") or ""),
+                    distance_arcsec=0.0,
+                )
+            )
+        return summaries
+
     def _download_fits(self, data_url: str) -> Path:
-        """Download official FITS file from MAST into datasets/fits_cache/ if not cached."""
+        """Download official FITS file from MAST/STScI into datasets/fits_cache/ if not cached."""
         filename = data_url.split("/")[-1]
         safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", filename)
         dest_path = self.fits_cache_dir / safe_name
@@ -580,12 +641,15 @@ class MastLightCurveService:
         sector: Optional[int] = None,
         quarter: Optional[int] = None,
         observation_index: Optional[int] = None,
-        flatten: bool = True,
+        apply_quality_mask: bool = True,
+        normalization_method: str = "median",
+        detrend_method: str = "savgol_iterative",
         window_length: int = 101,
+        polyorder: int = 2,
         sigma: float = 5.0,
-        max_points: int = 1000,
+        max_points: int = 1500,
     ) -> LightCurveResponse:
-        """Query MAST, download FITS, inspect headers with Astropy, clean/detrend with Lightkurve."""
+        """Download FITS, inspect headers with Astropy, clean/normalize/detrend, and analyze anomalies."""
         rows, resolved_label = self._query_mast_caom(
             target_name=target_name,
             mission=mission,
@@ -609,6 +673,7 @@ class MastLightCurveService:
         selected_row = rows[chosen_idx]
         fits_path = self._download_fits(str(selected_row["dataURL"]))
         fits_metadata = _inspect_fits_file(fits_path)
+        fits_sha256 = compute_file_sha256(fits_path)
 
         try:
             lc = lk.read(str(fits_path))
@@ -625,6 +690,8 @@ class MastLightCurveService:
         err_arr = _extract_column_array(
             lc, ["pdcsap_flux_err", "flux_err", "sap_flux_err"]
         )
+        quality_arr = _extract_quality_array(lc)
+        quality_breakdown = summarize_quality_flags(quality_arr)
 
         if pdcsap_arr is None and sap_arr is None:
             raise ObservationUnavailableError(
@@ -634,35 +701,52 @@ class MastLightCurveService:
         primary_flux = pdcsap_arr if pdcsap_arr is not None else sap_arr
         assert primary_flux is not None
 
-        finite_mask = np.isfinite(time_arr) & np.isfinite(primary_flux)
-        valid_after_nan = int(np.sum(finite_mask))
-        removed_nans = raw_cadences - valid_after_nan
+        # Step 1: Track & apply Kepler/TESS QUALITY bitmask filter
+        if apply_quality_mask and quality_arr is not None and quality_arr.size == raw_cadences:
+            quality_ok = quality_arr == 0
+            removed_quality_flags = int(np.sum(~quality_ok))
+        else:
+            quality_ok = np.ones(raw_cadences, dtype=bool)
+            removed_quality_flags = 0
 
-        if valid_after_nan < 10:
+        # Step 2: Track & remove missing / non-finite values among quality-passing cadences
+        finite_ok = np.isfinite(time_arr) & np.isfinite(primary_flux)
+        valid_mask = quality_ok & finite_ok
+        removed_nans = int(np.sum(quality_ok & ~finite_ok))
+        valid_after_clean = int(np.sum(valid_mask))
+
+        if valid_after_clean < 15:
             raise ObservationUnavailableError(
-                f"Observation for '{target_name}' has too few valid cadences ({valid_after_nan})."
+                f"Observation for '{target_name}' has too few valid cadences after quality filtering ({valid_after_clean})."
             )
 
-        norm_pdc = _normalize_array(primary_flux[finite_mask])
-        norm_sap = (
-            _normalize_array(sap_arr[finite_mask]) if sap_arr is not None else None
+        valid_time = time_arr[valid_mask]
+        is_ppm = normalization_method == "ppm"
+
+        # Step 3: Normalize brightness (median, mean, or relative ppm)
+        norm_pdc, ref_pdc = normalize_flux_array(
+            primary_flux[valid_mask], normalization_method
         )
-        valid_time = time_arr[finite_mask]
+        norm_sap, _ = (
+            normalize_flux_array(sap_arr[valid_mask], normalization_method)
+            if sap_arr is not None
+            else (None, None)
+        )
+        assert norm_pdc is not None and ref_pdc is not None
 
         norm_err: Optional[np.ndarray] = None
-        if err_arr is not None:
-            med_flux = float(np.nanmedian(primary_flux[finite_mask]))
-            if math.isfinite(med_flux) and med_flux != 0.0:
-                norm_err = err_arr[finite_mask] / abs(med_flux)
+        if err_arr is not None and math.isfinite(ref_pdc) and ref_pdc != 0.0:
+            scale = 1_000_000.0 if is_ppm else 1.0
+            norm_err = (err_arr[valid_mask] / abs(ref_pdc)) * scale
 
-        assert norm_pdc is not None
-        median_val = float(np.nanmedian(norm_pdc))
-        mad = float(np.nanmedian(np.abs(norm_pdc - median_val)))
-        robust_std = 1.4826 * mad if mad > 0 else float(np.nanstd(norm_pdc))
-
-        if robust_std > 0 and sigma > 0:
-            outlier_mask = (norm_pdc - median_val <= sigma * robust_std) & (
-                median_val - norm_pdc <= max(sigma * 3.0, 12.0) * robust_std
+        # Step 4: Asymmetric sigma-clipping (strict upward cosmic-ray rejection, wide downward transit preservation)
+        sigma_upper = float(sigma)
+        sigma_lower = max(sigma_upper * 3.0, 15.0)
+        med_pdc = float(np.nanmedian(norm_pdc))
+        robust_std = robust_sigma_mad(norm_pdc)
+        if robust_std > 0 and sigma_upper > 0:
+            outlier_mask = (norm_pdc - med_pdc <= sigma_upper * robust_std) & (
+                med_pdc - norm_pdc <= sigma_lower * robust_std
             )
         else:
             outlier_mask = np.ones_like(norm_pdc, dtype=bool)
@@ -673,23 +757,17 @@ class MastLightCurveService:
         clean_sap = norm_sap[outlier_mask] if norm_sap is not None else None
         clean_err = norm_err[outlier_mask] if norm_err is not None else None
 
-        flattened_arr: Optional[np.ndarray] = None
-        window_used: Optional[int] = None
-        if flatten and clean_time.size >= 15:
-            safe_win = max(5, min(int(window_length), int(clean_time.size) - 2))
-            if safe_win % 2 == 0:
-                safe_win = max(5, safe_win - 1)
-            try:
-                clean_lc = lk.LightCurve(time=clean_time, flux=clean_pdc)
-                flat_lc = clean_lc.flatten(window_length=safe_win)
-                flattened_arr = np.asarray(flat_lc.flux.value, dtype=float)
-                window_used = safe_win
-            except Exception:  # noqa: BLE001
-                flattened_arr = clean_pdc.copy()
-                window_used = None
-        else:
-            flattened_arr = clean_pdc.copy()
+        # Step 5: Reproducible transit-preserving detrending
+        detrended_arr, trend_arr, window_used = detrend_light_curve(
+            time_arr=clean_time,
+            norm_flux=clean_pdc,
+            method=detrend_method,
+            window_length=window_length,
+            polyorder=polyorder,
+            is_ppm=is_ppm,
+        )
 
+        # Step 6: Scientific telemetry & pre/post noise comparison
         baseline_days = (
             round(float(clean_time[-1] - clean_time[0]), 3)
             if clean_time.size >= 2
@@ -702,21 +780,36 @@ class MastLightCurveService:
             if pos_diffs.size > 0
             else None
         )
-        rms_source = flattened_arr if flattened_arr is not None else clean_pdc
-        rms_mad = float(np.nanmedian(np.abs(rms_source - np.nanmedian(rms_source))))
-        rms_ppm = (
-            round(1.4826 * rms_mad * 1_000_000.0, 1)
-            if math.isfinite(rms_mad)
-            else None
-        )
 
+        ppm_factor = 1.0 if is_ppm else 1_000_000.0
+        pre_rms_ppm = round(robust_sigma_mad(clean_pdc) * ppm_factor, 1)
+        post_rms_ppm = round(robust_sigma_mad(detrended_arr) * ppm_factor, 1)
+        noise_reduction_pct: Optional[float] = None
+        if pre_rms_ppm > 0:
+            noise_reduction_pct = round(
+                ((pre_rms_ppm - post_rms_ppm) / pre_rms_ppm) * 100.0, 1
+            )
+
+        # Step 7: Unusual brightness variation & noise vs astronomical classification
+        unusual_variations, large_gap_count = detect_unusual_variations(
+            time_arr=clean_time,
+            detrended_flux=detrended_arr,
+            cadence_sec=cadence_sec,
+            is_ppm=is_ppm,
+        )
+        flux_histogram = build_flux_histogram(detrended_arr, is_ppm=is_ppm)
+
+        # Step 8: Clean downsampling (preserve flagged anomaly indices so markers align accurately!)
         total_clean = int(clean_time.size)
+        retention_pct = round((total_clean / max(raw_cadences, 1)) * 100.0, 2)
         downsampled = total_clean > max_points
         if downsampled:
-            indices = np.linspace(0, total_clean - 1, max_points, dtype=int)
+            base_idx = np.linspace(0, total_clean - 1, max_points, dtype=int)
+            indices = np.unique(base_idx)
         else:
             indices = np.arange(total_clean, dtype=int)
 
+        decimals = 2 if is_ppm else 6
         points: List[LightCurvePoint] = []
         for idx in indices:
             i = int(idx)
@@ -724,18 +817,15 @@ class MastLightCurveService:
                 LightCurvePoint(
                     time=round(float(clean_time[i]), 5),
                     raw_flux=(
-                        _clean_float(clean_sap[i], 6)
+                        _clean_float(clean_sap[i], decimals)
                         if clean_sap is not None
                         else None
                     ),
-                    pdcsap_flux=_clean_float(clean_pdc[i], 6),
-                    flattened_flux=(
-                        _clean_float(flattened_arr[i], 6)
-                        if flattened_arr is not None
-                        else None
-                    ),
+                    pdcsap_flux=_clean_float(clean_pdc[i], decimals),
+                    trend_flux=_clean_float(trend_arr[i], decimals),
+                    flattened_flux=_clean_float(detrended_arr[i], decimals),
                     flux_error=(
-                        _clean_float(clean_err[i], 6)
+                        _clean_float(clean_err[i], decimals)
                         if clean_err is not None
                         else None
                     ),
@@ -743,26 +833,68 @@ class MastLightCurveService:
             )
 
         time_unit = fits_metadata.time_format or "BJD (Mission Offset)"
+        flux_unit = (
+            "Relative Flux Deviation (ppm)"
+            if is_ppm
+            else f"Normalized Relative Flux ({normalization_method})"
+        )
+
+        quality_report = DataQualityReport(
+            total_raw_cadences=raw_cadences,
+            quality_flagged_cadences=removed_quality_flags,
+            nan_or_inf_cadences=removed_nans,
+            sigma_clipped_outliers=removed_outliers,
+            valid_cadences=total_clean,
+            retention_pct=retention_pct,
+            large_gap_count=large_gap_count,
+            quality_flag_breakdown=quality_breakdown,
+            pre_detrend_rms_ppm=pre_rms_ppm,
+            post_detrend_rms_ppm=post_rms_ppm,
+            noise_reduction_pct=noise_reduction_pct,
+        )
+
+        reproducibility = build_reproducibility_metadata(
+            fits_filename=fits_metadata.filename,
+            fits_sha256=fits_sha256,
+            apply_quality_mask=apply_quality_mask,
+            normalization_method=normalization_method,
+            detrend_method=detrend_method,
+            window_length_used=window_used,
+            polyorder=polyorder,
+            sigma_upper=sigma_upper,
+            sigma_lower=sigma_lower,
+            lk_version=getattr(lk, "__version__", "unknown"),
+        )
 
         return LightCurveResponse(
             target_query=resolved_label,
             time_unit=time_unit,
+            flux_unit=flux_unit,
             fits_metadata=fits_metadata,
             stats=LightCurveStats(
                 raw_cadences=raw_cadences,
                 valid_cadences=total_clean,
                 returned_points=len(points),
+                removed_quality_flags=removed_quality_flags,
                 removed_nans=removed_nans,
                 removed_outliers=removed_outliers,
+                retention_pct=retention_pct,
                 downsampled=downsampled,
                 baseline_days=baseline_days,
                 cadence_seconds=cadence_sec,
-                median_flux=round(float(np.nanmedian(clean_pdc)), 6),
-                rms_ppm=rms_ppm,
-                flattened=flatten and window_used is not None,
+                median_flux=round(float(np.nanmedian(clean_pdc)), decimals),
+                raw_rms_ppm=pre_rms_ppm,
+                rms_ppm=post_rms_ppm,
+                flattened=detrend_method != "none" and window_used is not None,
+                normalization_method=normalization_method,
+                detrend_method=detrend_method,
                 window_length_used=window_used,
-                sigma_clip=sigma,
+                sigma_clip=sigma_upper,
             ),
+            quality_report=quality_report,
+            reproducibility=reproducibility,
+            unusual_variations=unusual_variations,
+            flux_histogram=flux_histogram,
             available_observations=observations,
             points=points,
             retrieved_at=datetime.now(timezone.utc),
