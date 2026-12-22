@@ -1,78 +1,108 @@
-import { Activity, Clock, Layers, Sliders, Waves } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+  Activity,
+  Clock,
+  FileCode2,
+  Layers,
+  RefreshCw,
+  Sliders,
+  Waves,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   InteractiveLineChart,
   type LineSeriesConfig,
 } from '../components/charts/InteractiveLineChart';
 import { Badge } from '../components/ui/Badge';
 import { ChartCard } from '../components/ui/ChartCard';
-import { DemoDataBanner } from '../components/ui/DemoDataBanner';
 import { PageHeader } from '../components/ui/PageHeader';
+import { SearchInput } from '../components/ui/SearchInput';
 import { StatCard } from '../components/ui/StatCard';
-import { generateDemoLightCurve } from '../data/demoData';
+import { extractApiErrorMessage, fetchLightCurve } from '../services/api';
+import type { NasaLightCurveResponse } from '../types/api';
 
-interface DemoTargetPreset {
-  id: string;
-  label: string;
-  mission: string;
-  cadence: string;
-  periodDays: number;
-  depth: number;
-}
-
-const DEMO_PRESETS: DemoTargetPreset[] = [
-  {
-    id: 'DEMO-TIC-00104',
-    label: 'DEMO-TIC-00104 (Short-Period Synthetic)',
-    mission: 'TESS · Sector 14 (Demo)',
-    cadence: '120s (2-min)',
-    periodDays: 4.18,
-    depth: 0.0046,
-  },
-  {
-    id: 'DEMO-KIC-00219',
-    label: 'DEMO-KIC-00219 (Medium-Period Synthetic)',
-    mission: 'Kepler · Quarter 09 (Demo)',
-    cadence: '1765s (Long Cadence)',
-    periodDays: 7.45,
-    depth: 0.0031,
-  },
-  {
-    id: 'DEMO-TIC-00388',
-    label: 'DEMO-TIC-00388 (Deep-Transit Synthetic)',
-    mission: 'TESS · Sector 22 (Demo)',
-    cadence: '120s (2-min)',
-    periodDays: 2.71,
-    depth: 0.0064,
-  },
+const QUICK_TARGETS = [
+  { label: 'Kepler-10', query: 'Kepler-10' },
+  { label: 'TOI-201', query: 'TOI-201' },
+  { label: 'TOI-700', query: 'TOI-700' },
+  { label: 'KIC 11904151', query: 'KIC 11904151' },
 ];
 
 export function LightCurveAnalysisPage() {
-  const [selectedPresetId, setSelectedPresetId] = useState(DEMO_PRESETS[0].id);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTarget = searchParams.get('target') || 'Kepler-10';
+
+  const [targetInput, setTargetInput] = useState(initialTarget);
+  const [activeTarget, setActiveTarget] = useState(initialTarget);
+  const [observationIndex, setObservationIndex] = useState(0);
+  const [windowLength, setWindowLength] = useState(101);
+  const [sigmaClip, setSigmaClip] = useState(5.0);
+
   const [showFlattened, setShowFlattened] = useState(true);
   const [showPdcsap, setShowPdcsap] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
-  const [sigmaClip, setSigmaClip] = useState(3.5);
-  const [windowLength, setWindowLength] = useState(101);
 
-  const activePreset = useMemo(
-    () =>
-      DEMO_PRESETS.find((p) => p.id === selectedPresetId) ?? DEMO_PRESETS[0],
-    [selectedPresetId]
+  const [response, setResponse] = useState<NasaLightCurveResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadLightCurve = useCallback(
+    async (target: string, obsIdx: number, winLen: number, sig: number) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchLightCurve(target, {
+          observation_index: obsIdx,
+          flatten: true,
+          window_length: winLen,
+          sigma: sig,
+          max_points: 600,
+        });
+        setResponse(data);
+      } catch (err) {
+        setError(
+          extractApiErrorMessage(
+            err,
+            'Unable to download or process light curve from NASA MAST.'
+          )
+        );
+        setResponse(null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
   );
 
-  const curveData = useMemo(
-    () =>
-      generateDemoLightCurve(activePreset.periodDays, activePreset.depth, 160),
-    [activePreset]
-  );
+  useEffect(() => {
+    void loadLightCurve(activeTarget, observationIndex, windowLength, sigmaClip);
+  }, [activeTarget, observationIndex, windowLength, sigmaClip, loadLightCurve]);
+
+  const handleSubmitTarget = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = targetInput.trim();
+    if (!trimmed) return;
+    setObservationIndex(0);
+    setActiveTarget(trimmed);
+    setSearchParams({ target: trimmed });
+  };
+
+  const handleSelectQuickTarget = (query: string) => {
+    setTargetInput(query);
+    setObservationIndex(0);
+    setActiveTarget(query);
+    setSearchParams({ target: query });
+  };
 
   const activeSeries: LineSeriesConfig[] = useMemo(() => {
     const list: LineSeriesConfig[] = [];
-    if (showRaw) {
+    const hasRaw = Boolean(
+      response?.points.some((p) => p.raw_flux !== null)
+    );
+    if (showRaw && hasRaw) {
       list.push({
-        dataKey: 'rawFlux',
-        name: 'Raw SAP Flux (Demo)',
+        dataKey: 'raw_flux',
+        name: 'Raw SAP Flux',
         color: '#64748b',
         strokeWidth: 1.3,
         strokeDasharray: '4 3',
@@ -80,97 +110,180 @@ export function LightCurveAnalysisPage() {
     }
     if (showPdcsap) {
       list.push({
-        dataKey: 'pdcsapFlux',
-        name: 'PDCSAP Flux (Demo)',
+        dataKey: 'pdcsap_flux',
+        name: 'PDCSAP Flux',
         color: '#8b5cf6',
         strokeWidth: 1.6,
       });
     }
     if (showFlattened || list.length === 0) {
       list.push({
-        dataKey: 'flattenedFlux',
-        name: 'Flattened Normalized Flux (Demo)',
+        dataKey: 'flattened_flux',
+        name: 'Flattened Normalized Flux',
         color: '#38bdf8',
-        strokeWidth: 1.9,
+        strokeWidth: 1.8,
       });
     }
     return list;
-  }, [showFlattened, showPdcsap, showRaw]);
+  }, [showFlattened, showPdcsap, showRaw, response]);
+
+  const yDomain = useMemo<
+    [number | 'auto', number | 'auto']
+  >(() => {
+    if (!response || response.points.length === 0) return [0.99, 1.01];
+    const vals: number[] = [];
+    for (const pt of response.points) {
+      if (showFlattened && pt.flattened_flux !== null) vals.push(pt.flattened_flux);
+      if (showPdcsap && pt.pdcsap_flux !== null) vals.push(pt.pdcsap_flux);
+      if (showRaw && pt.raw_flux !== null) vals.push(pt.raw_flux);
+    }
+    if (vals.length === 0) return ['auto', 'auto'];
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const pad = Math.max((max - min) * 0.12, 0.0005);
+    return [Number((min - pad).toFixed(5)), Number((max + pad).toFixed(5))];
+  }, [response, showFlattened, showPdcsap, showRaw]);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Photometry Workbench"
+        eyebrow="Live NASA MAST · Astropy FITS · Lightkurve"
         title="Light Curve Analysis"
-        description="Inspect time-series stellar brightness, compare SAP vs. PDCSAP vs. detrended flux streams, and tune Savitzky-Golay flattening controls."
+        description="Download real Kepler, K2, and TESS FITS light curves from NASA MAST, inspect Astropy headers, and analyze SAP, PDCSAP, and Savitzky-Golay detrended flux."
+        showDemoBadge={false}
+        actions={
+          <div className="flex items-center gap-2">
+            <Badge variant="emerald">NASA MAST Live</Badge>
+            <button
+              type="button"
+              onClick={() =>
+                void loadLightCurve(
+                  activeTarget,
+                  observationIndex,
+                  windowLength,
+                  sigmaClip
+                )
+              }
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
+              />
+              Reload FITS
+            </button>
+          </div>
+        }
       />
 
-      <DemoDataBanner context="The waveforms below are synthetic mathematical demonstration curves generated locally to validate brush zoom, multi-series flux comparison, and photometry controls. Live Lightkurve downloads will be wired in upcoming phases." />
+      {/* Target Search & Observation Selector */}
+      <section className="space-y-4 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
+        <div className="grid gap-4 lg:grid-cols-12">
+          <form
+            onSubmit={handleSubmitTarget}
+            className="flex flex-col gap-2 sm:flex-row sm:items-end lg:col-span-6"
+          >
+            <div className="flex-1 space-y-1.5">
+              <label
+                htmlFor="mast-target-input"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+              >
+                Target Star / TIC / KIC ID
+              </label>
+              <SearchInput
+                value={targetInput}
+                onChange={setTargetInput}
+                placeholder="e.g. Kepler-10, TOI-201, TIC 377780790, KIC 11904151"
+                ariaLabel="MAST Target ID"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+            >
+              Fetch MAST FITS
+            </button>
+          </form>
 
-      {/* Target & Series Control Bar */}
-      <section className="grid gap-4 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 lg:grid-cols-12">
-        <div className="space-y-1.5 lg:col-span-5">
-          <label
-            htmlFor="demo-target-select"
-            className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400"
-          >
-            Demonstration Target Preset
-          </label>
-          <select
-            id="demo-target-select"
-            value={selectedPresetId}
-            onChange={(e) => setSelectedPresetId(e.target.value)}
-            className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3.5 py-2.5 text-sm text-slate-100 focus:border-blue-500/60 focus:outline-none"
-          >
-            {DEMO_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.label}
-              </option>
-            ))}
-          </select>
+          <div className="space-y-1.5 lg:col-span-6">
+            <label
+              htmlFor="mast-observation-select"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+            >
+              Available MAST Observations ({response?.available_observations.length ?? 0})
+            </label>
+            <select
+              id="mast-observation-select"
+              value={observationIndex}
+              disabled={loading || !response?.available_observations.length}
+              onChange={(e) => setObservationIndex(Number(e.target.value))}
+              className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3.5 py-2 text-sm text-slate-100 focus:border-blue-500/60 focus:outline-none disabled:opacity-50"
+            >
+              {(response?.available_observations ?? []).map((obs) => (
+                <option key={obs.index} value={obs.index}>
+                  #{obs.index + 1} · {obs.mission} · {obs.author ?? 'Pipeline'} (
+                  {obs.exptime_sec ? `${obs.exptime_sec}s` : 'cadence'}
+                  {obs.year ? `, ${obs.year}` : ''})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="space-y-1.5 lg:col-span-7">
-          <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Active Flux Streams (Toggle Overlay)
-          </span>
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/70 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-slate-500">Quick Targets:</span>
+            {QUICK_TARGETS.map((preset) => (
+              <button
+                key={preset.query}
+                type="button"
+                onClick={() => handleSelectQuickTarget(preset.query)}
+                className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
+                  activeTarget.toUpperCase() === preset.query.toUpperCase()
+                    ? 'border-blue-500/45 bg-blue-500/15 text-blue-200'
+                    : 'border-slate-800 bg-[#050914] text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowFlattened((v) => !v)}
-              className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 showFlattened
                   ? 'border-sky-500/45 bg-sky-500/15 text-sky-200'
                   : 'border-slate-800 bg-[#050914] text-slate-400 hover:text-slate-200'
               }`}
             >
-              Flattened Flux
+              Flattened
             </button>
             <button
               type="button"
               onClick={() => setShowPdcsap((v) => !v)}
-              className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 showPdcsap
                   ? 'border-violet-500/45 bg-violet-500/15 text-violet-200'
                   : 'border-slate-800 bg-[#050914] text-slate-400 hover:text-slate-200'
               }`}
             >
-              PDCSAP Flux
+              PDCSAP
             </button>
             <button
               type="button"
               onClick={() => setShowRaw((v) => !v)}
-              className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                 showRaw
                   ? 'border-slate-500/60 bg-slate-700/35 text-slate-100'
                   : 'border-slate-800 bg-[#050914] text-slate-400 hover:text-slate-200'
               }`}
             >
-              Raw SAP Flux
+              Raw SAP
             </button>
-            <Badge variant="violet" className="ml-auto">
-              {activePreset.mission}
-            </Badge>
           </div>
         </div>
       </section>
@@ -178,66 +291,182 @@ export function LightCurveAnalysisPage() {
       {/* Telemetry Summary Cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Sampling Cadence"
-          value={activePreset.cadence.split(' ')[0]}
-          subtitle={activePreset.cadence}
+          label="Cadence"
+          value={
+            loading
+              ? '...'
+              : response?.stats.cadence_seconds !== null &&
+                  response?.stats.cadence_seconds !== undefined
+                ? `${response.stats.cadence_seconds}s`
+                : '—'
+          }
+          subtitle={
+            response?.fits_metadata.sector_or_quarter ??
+            response?.fits_metadata.telescope ??
+            'FITS sampling cadence'
+          }
           icon={Clock}
           accent="blue"
+          isDemo={false}
         />
         <StatCard
-          label="Baseline Window"
-          value="24.0"
+          label="Observation Baseline"
+          value={
+            loading
+              ? '...'
+              : response?.stats.baseline_days !== null &&
+                  response?.stats.baseline_days !== undefined
+                ? response.stats.baseline_days.toFixed(2)
+                : '—'
+          }
           unit="days"
-          subtitle="BJD 2458683.0 → 2458707.0 (Demo)"
+          subtitle={response?.time_unit ?? 'Barycentric Julian Date'}
           icon={Waves}
           accent="cyan"
+          isDemo={false}
         />
         <StatCard
-          label="Data Points"
-          value={curveData.length}
-          unit="pts"
-          subtitle="Synthetic binned cadence points"
+          label="Valid Cadences"
+          value={
+            loading
+              ? '...'
+              : response
+                ? response.stats.valid_cadences.toLocaleString()
+                : '—'
+          }
+          subtitle={
+            response
+              ? `Removed ${response.stats.removed_nans} NaNs · ${response.stats.removed_outliers} outliers`
+              : 'Post-cleaning photometric samples'
+          }
           icon={Activity}
           accent="violet"
+          isDemo={false}
         />
         <StatCard
-          label="Out-of-Transit RMS"
-          value="450"
+          label="Photometric RMS"
+          value={
+            loading
+              ? '...'
+              : response?.stats.rms_ppm !== null &&
+                  response?.stats.rms_ppm !== undefined
+                ? Math.round(response.stats.rms_ppm).toLocaleString()
+                : '—'
+          }
           unit="ppm"
-          subtitle="Synthetic Gaussian noise floor"
+          subtitle="Robust MAD scatter on detrended flux"
           icon={Layers}
           accent="emerald"
+          isDemo={false}
         />
       </section>
 
       {/* Main Interactive Light Curve Chart */}
       <ChartCard
-        title={`Photometric Time Series — ${activePreset.id}`}
-        subtitle="Drag the brush handles below the chart to zoom into individual transit events."
-        demoLabel="Synthetic Light Curve"
+        title={
+          response
+            ? `Photometric Time Series — ${response.fits_metadata.object_name || response.target_query}`
+            : `Photometric Time Series — ${activeTarget}`
+        }
+        subtitle={
+          response
+            ? `FITS File: ${response.fits_metadata.filename} · Displayed ${response.stats.returned_points} of ${response.stats.valid_cadences.toLocaleString()} cadences`
+            : 'Fetching real FITS telemetry from NASA MAST...'
+        }
+        isDemo={false}
+        loading={loading}
+        error={error}
+        onRetry={() =>
+          void loadLightCurve(
+            activeTarget,
+            observationIndex,
+            windowLength,
+            sigmaClip
+          )
+        }
         minHeight={360}
-        footer="Normalized relative flux centered at 1.0000. Once connected to Lightkurve, this view will render real SAP/PDCSAP FITS arrays."
+        footer={
+          response
+            ? `Source: ${response.source} | Time Axis: ${response.time_unit} | Drag brush handles below to zoom into individual transits.`
+            : undefined
+        }
       >
         <InteractiveLineChart
-          data={curveData}
-          xKey="timeBjd"
-          xLabel="Time (BJD - Synthetic)"
+          data={response?.points ?? []}
+          xKey="time"
+          xLabel={response?.time_unit ?? 'Time'}
           yLabel="Normalized Flux"
-          yDomain={[0.99, 1.006]}
+          yDomain={yDomain}
           height={360}
           enableBrush
-          referenceY={{ y: 1.0, label: 'Normalized Baseline (1.0)' }}
+          referenceY={{ y: 1.0, label: 'Median 1.0' }}
           series={activeSeries}
         />
       </ChartCard>
 
-      {/* Detrending Pipeline Parameters Panel */}
+      {/* Astropy FITS Header Metadata + Pipeline Controls */}
       <section className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
+          <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+            <div className="flex items-center gap-2">
+              <FileCode2 className="h-4 w-4 text-sky-400" />
+              <h2 className="text-sm font-semibold text-white">
+                Astropy FITS Header Metadata
+              </h2>
+            </div>
+            {response ? (
+              <Badge variant="blue">
+                {response.fits_metadata.hdu_count} HDUs
+              </Badge>
+            ) : null}
+          </div>
+
+          {response ? (
+            <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <dt className="text-slate-400">Telescope / Instrument</dt>
+                <dd className="mt-1 font-mono text-slate-100">
+                  {response.fits_metadata.telescope ?? '—'} /{' '}
+                  {response.fits_metadata.instrument ?? '—'}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <dt className="text-slate-400">Sector / Quarter</dt>
+                <dd className="mt-1 font-mono text-slate-100">
+                  {response.fits_metadata.sector_or_quarter ?? '—'}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <dt className="text-slate-400">Catalog ID</dt>
+                <dd className="mt-1 font-mono text-blue-300">
+                  {response.fits_metadata.tic_id ??
+                    response.fits_metadata.kepler_id ??
+                    '—'}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <dt className="text-slate-400">Coordinates (RA, Dec)</dt>
+                <dd className="mt-1 font-mono text-slate-200 tabular-nums">
+                  {response.fits_metadata.ra_deg !== null &&
+                  response.fits_metadata.dec_deg !== null
+                    ? `${response.fits_metadata.ra_deg.toFixed(3)}°, ${response.fits_metadata.dec_deg.toFixed(3)}°`
+                    : '—'}
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="mt-4 text-xs text-slate-400">
+              Load a MAST observation to inspect FITS Primary and Binary Table
+              HDU headers.
+            </p>
+          )}
+        </div>
+
         <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
           <div className="flex items-center gap-2 border-b border-slate-800/70 pb-3">
             <Sliders className="h-4 w-4 text-blue-400" />
             <h2 className="text-sm font-semibold text-white">
-              Detrending & Outlier Controls (UI Preview)
+              Live Lightkurve Detrending Controls
             </h2>
           </div>
 
@@ -245,7 +474,7 @@ export function LightCurveAnalysisPage() {
             <div>
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="savgol-window" className="text-slate-300">
-                  Savitzky-Golay Window Length (cadences)
+                  Savitzky-Golay Window Length (odd cadences)
                 </label>
                 <span className="font-mono text-blue-300 tabular-nums">
                   {windowLength}
@@ -256,7 +485,7 @@ export function LightCurveAnalysisPage() {
                 type="range"
                 min={31}
                 max={301}
-                step={10}
+                step={20}
                 value={windowLength}
                 onChange={(e) => setWindowLength(Number(e.target.value))}
                 className="mt-2 w-full accent-blue-500"
@@ -275,8 +504,8 @@ export function LightCurveAnalysisPage() {
               <input
                 id="sigma-clip"
                 type="range"
-                min={2.0}
-                max={6.0}
+                min={2.5}
+                max={8.0}
                 step={0.5}
                 value={sigmaClip}
                 onChange={(e) => setSigmaClip(Number(e.target.value))}
@@ -284,45 +513,6 @@ export function LightCurveAnalysisPage() {
               />
             </div>
           </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-          <h2 className="border-b border-slate-800/70 pb-3 text-sm font-semibold text-white">
-            Planned Lightkurve Preprocessing Steps
-          </h2>
-          <ol className="mt-4 space-y-3 text-xs text-slate-300">
-            <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/15 font-mono text-[10px] text-blue-300">
-                1
-              </span>
-              <span>
-                Retrieve FITS light curve via{' '}
-                <code className="font-mono text-blue-300">
-                  lightkurve.search_lightcurve
-                </code>{' '}
-                and filter non-zero quality bitmasks.
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/15 font-mono text-[10px] text-blue-300">
-                2
-              </span>
-              <span>
-                Normalize flux to median unity and remove cosmic-ray flares
-                above <span className="font-mono text-violet-300">{sigmaClip.toFixed(1)}σ</span>.
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/15 font-mono text-[10px] text-blue-300">
-                3
-              </span>
-              <span>
-                Apply Savitzky-Golay flattening (window{' '}
-                <span className="font-mono text-blue-300">{windowLength}</span>) to
-                isolate planetary transits from stellar rotational modulation.
-              </span>
-            </li>
-          </ol>
         </div>
       </section>
     </div>

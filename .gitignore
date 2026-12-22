@@ -22,6 +22,10 @@ dist-ssr/
 .env.*
 !.env.example
 
+# Local cached NASA TAP & MAST FITS downloads
+datasets/cache/
+datasets/fits_cache/
+
 # IDE & OS
 .vscode/
 .idea/

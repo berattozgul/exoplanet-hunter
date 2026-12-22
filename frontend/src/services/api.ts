@@ -1,12 +1,17 @@
 import axios, { AxiosError, type AxiosInstance } from 'axios';
-import type { HealthResponse } from '../types/api';
+import type {
+  HealthResponse,
+  NasaLightCurveResponse,
+  NasaTargetDetailResponse,
+  NasaTargetListResponse,
+} from '../types/api';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
 export const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -19,8 +24,77 @@ api.interceptors.response.use(
   }
 );
 
+export function extractApiErrorMessage(
+  err: unknown,
+  fallback = 'Unexpected API error'
+): string {
+  if (axios.isAxiosError(err)) {
+    const detail = (err.response?.data as { detail?: string } | undefined)
+      ?.detail;
+    if (detail) return detail;
+    return err.message || fallback;
+  }
+  return err instanceof Error ? err.message : fallback;
+}
+
 export async function fetchHealth(): Promise<HealthResponse> {
-  const { data } = await api.get<HealthResponse>('/health');
+  const { data } = await api.get<HealthResponse>('/health', { timeout: 8000 });
+  return data;
+}
+
+export interface FetchTargetsParams {
+  search?: string;
+  mission?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export async function fetchTargets(
+  params: FetchTargetsParams = {}
+): Promise<NasaTargetListResponse> {
+  const { data } = await api.get<NasaTargetListResponse>('/targets', {
+    params,
+    timeout: 30000,
+  });
+  return data;
+}
+
+export async function fetchTargetDetail(
+  targetId: string,
+  includeMast = true
+): Promise<NasaTargetDetailResponse> {
+  const { data } = await api.get<NasaTargetDetailResponse>(
+    `/targets/${encodeURIComponent(targetId)}`,
+    {
+      params: { include_mast: includeMast },
+      timeout: 35000,
+    }
+  );
+  return data;
+}
+
+export interface FetchLightCurveParams {
+  mission?: string;
+  sector?: number;
+  quarter?: number;
+  observation_index?: number;
+  flatten?: boolean;
+  window_length?: number;
+  sigma?: number;
+  max_points?: number;
+}
+
+export async function fetchLightCurve(
+  targetId: string,
+  params: FetchLightCurveParams = {}
+): Promise<NasaLightCurveResponse> {
+  const { data } = await api.get<NasaLightCurveResponse>(
+    `/light-curves/${encodeURIComponent(targetId)}`,
+    {
+      params,
+      timeout: 60000,
+    }
+  );
   return data;
 }
 
