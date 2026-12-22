@@ -175,3 +175,107 @@ export interface NasaLightCurveResponse {
   points: NasaLightCurvePoint[];
   retrieved_at: string;
 }
+
+export interface BlsPeriodogramPoint {
+  period_days: number;
+  power: number;
+  sde: number;
+}
+
+export interface BlsPeakCandidate {
+  rank: number;
+  period_days: number;
+  sde: number;
+  power: number;
+  duration_hrs: number;
+  depth_ppm: number;
+  harmonic_relation: string | null;
+}
+
+export interface BlsPhaseFoldedPoint {
+  phase: number;
+  flux: number;
+  model_flux: number;
+}
+
+export interface BlsPhaseBinnedPoint {
+  phase: number;
+  flux: number;
+  flux_err: number | null;
+  count: number;
+}
+
+export interface DetectedTransitEvent {
+  transit_number: number;
+  epoch_time: number;
+  in_transit_points: number;
+  observed_depth_ppm: number | null;
+  parity: string;
+}
+
+export interface TransitLightCurvePoint {
+  time: number;
+  flux: number;
+  model_flux: number;
+  in_transit: boolean;
+}
+
+export interface TransitVettingMetrics {
+  sde: number;
+  transit_snr: number;
+  transit_count: number;
+  in_transit_cadences: number;
+  odd_depth_ppm: number | null;
+  even_depth_ppm: number | null;
+  odd_even_sigma: number | null;
+  secondary_depth_ppm: number | null;
+  secondary_snr: number | null;
+  vetting_status: string;
+  flags: string[];
+}
+
+export interface CatalogComparison {
+  matched: boolean;
+  planet_name: string | null;
+  host_star: string | null;
+  catalog_period_days: number | null;
+  detected_period_days: number;
+  period_diff_pct: number | null;
+  harmonic_match: string | null;
+  catalog_duration_hrs: number | null;
+  detected_duration_hrs: number;
+  duration_diff_pct: number | null;
+  catalog_depth_ppm: number | null;
+  detected_depth_ppm: number;
+  depth_diff_pct: number | null;
+  assessment: string;
+  notes: string;
+}
+
+export interface TransitDetectionResponse {
+  source: string;
+  target_query: string;
+  time_unit: string;
+  fits_metadata: FitsHeaderMetadata;
+  available_observations: MastObservationSummary[];
+  min_period_days: number;
+  max_period_days: number;
+  sde_threshold: number;
+  detrend_method: string;
+  baseline_days: number;
+  detected_period_days: number;
+  transit_epoch: number;
+  transit_duration_hrs: number;
+  transit_depth_ppm: number;
+  depth_err_ppm: number | null;
+  vetting: TransitVettingMetrics;
+  catalog_comparison: CatalogComparison;
+  top_peaks: BlsPeakCandidate[];
+  transit_events: DetectedTransitEvent[];
+  periodogram: BlsPeriodogramPoint[];
+  phase_folded: BlsPhaseFoldedPoint[];
+  phase_binned: BlsPhaseBinnedPoint[];
+  light_curve_overlay: TransitLightCurvePoint[];
+  limitations: string[];
+  retrieved_at: string;
+}

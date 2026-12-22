@@ -440,7 +440,15 @@ export function ExoplanetExplorerPage() {
                   )}`}
                   className="flex-1 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-2 text-center text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
                 >
-                  Load Real MAST Light Curve
+                  Light Curve
+                </Link>
+                <Link
+                  to={`/transit-detection?target=${encodeURIComponent(
+                    selectedRecord.tic_id || selectedRecord.host_star
+                  )}&catalog=${encodeURIComponent(selectedRecord.host_star)}`}
+                  className="flex-1 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3 py-2 text-center text-xs font-medium text-violet-100 transition hover:bg-violet-500/25"
+                >
+                  Run BLS Search
                 </Link>
               </div>
             </>

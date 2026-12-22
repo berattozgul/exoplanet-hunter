@@ -4,6 +4,7 @@ import type {
   NasaLightCurveResponse,
   NasaTargetDetailResponse,
   NasaTargetListResponse,
+  TransitDetectionResponse,
 } from '../types/api';
 
 const API_BASE_URL =
@@ -97,6 +98,35 @@ export async function fetchLightCurve(
     {
       params,
       timeout: 60000,
+    }
+  );
+  return data;
+}
+
+export interface FetchTransitDetectionParams {
+  mission?: string;
+  sector?: number;
+  quarter?: number;
+  observation_index?: number;
+  min_period?: number;
+  max_period?: number;
+  n_periods?: number;
+  detrend_method?: 'savgol_iterative' | 'savgol' | 'rolling_median' | 'none';
+  window_length?: number;
+  sigma?: number;
+  sde_threshold?: number;
+  catalog_name?: string;
+}
+
+export async function fetchTransitDetection(
+  targetId: string,
+  params: FetchTransitDetectionParams = {}
+): Promise<TransitDetectionResponse> {
+  const { data } = await api.get<TransitDetectionResponse>(
+    `/transits/${encodeURIComponent(targetId)}`,
+    {
+      params,
+      timeout: 65000,
     }
   );
   return data;

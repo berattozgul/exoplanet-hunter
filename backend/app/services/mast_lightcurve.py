@@ -739,14 +739,15 @@ class MastLightCurveService:
             scale = 1_000_000.0 if is_ppm else 1.0
             norm_err = (err_arr[valid_mask] / abs(ref_pdc)) * scale
 
-        # Step 4: Asymmetric sigma-clipping (strict upward cosmic-ray rejection, wide downward transit preservation)
+        # Step 4: Asymmetric sigma-clipping (strict upward cosmic-ray rejection; preserve deep Kepler/TESS transits up to 50% depth)
         sigma_upper = float(sigma)
-        sigma_lower = max(sigma_upper * 3.0, 15.0)
+        sigma_lower = 500.0
         med_pdc = float(np.nanmedian(norm_pdc))
         robust_std = robust_sigma_mad(norm_pdc)
         if robust_std > 0 and sigma_upper > 0:
+            lower_floor = -500_000.0 if is_ppm else 0.5
             outlier_mask = (norm_pdc - med_pdc <= sigma_upper * robust_std) & (
-                med_pdc - norm_pdc <= sigma_lower * robust_std
+                norm_pdc >= lower_floor
             )
         else:
             outlier_mask = np.ones_like(norm_pdc, dtype=bool)
