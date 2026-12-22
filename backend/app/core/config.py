@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     """
 
     app_name: str = "Exoplanet Hunter API"
-    app_version: str = "0.4.0"
+    app_version: str = "1.0.0"
     environment: str = "development"
     debug: bool = True
     api_prefix: str = "/api"
