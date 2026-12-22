@@ -1,0 +1,1688 @@
+{
+  "trained_at": "2026-12-22T14:32:34.655454+00:00",
+  "best_model_id": "xgboost",
+  "dataset": {
+    "source": "NASA Exoplanet Archive \u2014 Kepler Objects of Interest (cumulative)",
+    "total_rows": 9564,
+    "confirmed_count": 2748,
+    "false_positive_count": 4839,
+    "candidate_count": 1977,
+    "labeled_used_for_supervised": 7587,
+    "train_samples": 6082,
+    "test_samples": 1505,
+    "train_unique_stars": 5306,
+    "test_unique_stars": 1335,
+    "overlapping_host_stars": 0,
+    "positive_class_rate_pct": 36.22,
+    "split_strategy": "StratifiedGroupKFold (80/20 grouped strictly by kepid host star)",
+    "imbalance_strategy": "class_weight='balanced' (LR/RF) and scale_pos_weight=1.743 (XGBoost); tuned on PR-AUC",
+    "feature_count": 14,
+    "feature_names": [
+      "log_period",
+      "koi_duration",
+      "log_depth",
+      "log_snr",
+      "duty_cycle",
+      "approx_radius_ratio",
+      "depth_per_snr",
+      "koi_impact",
+      "log_prad",
+      "koi_teq",
+      "koi_steff",
+      "koi_srad",
+      "koi_slogg",
+      "koi_kepmag"
+    ],
+    "excluded_leakage_columns": [
+      "koi_pdisposition",
+      "koi_score",
+      "koi_fpflag_nt",
+      "koi_fpflag_ss",
+      "koi_fpflag_co",
+      "koi_fpflag_ec"
+    ]
+  },
+  "models": [
+    {
+      "model_id": "xgboost",
+      "model_name": "XGBoost Classifier",
+      "description": "Tuned gradient-boosted decision trees with scale_pos_weight imbalance compensation on physical KOI transit & stellar features.",
+      "best_params": {
+        "colsample_bytree": 0.85,
+        "learning_rate": 0.08,
+        "max_depth": 6,
+        "n_estimators": 200,
+        "subsample": 0.85
+      },
+      "cv_pr_auc": 0.9574,
+      "accuracy": 0.9302,
+      "precision": 0.875,
+      "recall": 0.936,
+      "f1_score": 0.9045,
+      "roc_auc": 0.9783,
+      "pr_auc": 0.9537,
+      "confusion_matrix": {
+        "tp": 497,
+        "fp": 71,
+        "fn": 34,
+        "tn": 903
+      },
+      "feature_importance": [
+        {
+          "feature_key": "log_prad",
+          "feature": "Log10 Planet Radius (R\u2295)",
+          "category": "Planetary Estimate",
+          "importance": 0.1995
+        },
+        {
+          "feature_key": "duty_cycle",
+          "feature": "Transit Duty Cycle (d/P)",
+          "category": "Transit Geometry",
+          "importance": 0.1603
+        },
+        {
+          "feature_key": "log_snr",
+          "feature": "Log10 Transit SNR",
+          "category": "Signal Strength",
+          "importance": 0.1158
+        },
+        {
+          "feature_key": "koi_teq",
+          "feature": "Equilibrium Temp (K)",
+          "category": "Planetary Estimate",
+          "importance": 0.0902
+        },
+        {
+          "feature_key": "log_depth",
+          "feature": "Log10 Transit Depth (ppm)",
+          "category": "Signal Strength",
+          "importance": 0.0641
+        },
+        {
+          "feature_key": "koi_impact",
+          "feature": "Impact Parameter (b)",
+          "category": "Transit Geometry",
+          "importance": 0.0592
+        },
+        {
+          "feature_key": "log_period",
+          "feature": "Log10 Orbital Period (d)",
+          "category": "Transit Geometry",
+          "importance": 0.0561
+        },
+        {
+          "feature_key": "depth_per_snr",
+          "feature": "Depth / SNR Noise Proxy",
+          "category": "Signal Strength",
+          "importance": 0.0505
+        },
+        {
+          "feature_key": "koi_duration",
+          "feature": "Transit Duration (hr)",
+          "category": "Transit Geometry",
+          "importance": 0.0461
+        },
+        {
+          "feature_key": "koi_steff",
+          "feature": "Stellar Teff (K)",
+          "category": "Host Star",
+          "importance": 0.0412
+        },
+        {
+          "feature_key": "approx_radius_ratio",
+          "feature": "Approx. Radius Ratio (Rp/R*)",
+          "category": "Planetary Estimate",
+          "importance": 0.0374
+        },
+        {
+          "feature_key": "koi_srad",
+          "feature": "Stellar Radius (R\u2609)",
+          "category": "Host Star",
+          "importance": 0.0317
+        },
+        {
+          "feature_key": "koi_slogg",
+          "feature": "Stellar log(g)",
+          "category": "Host Star",
+          "importance": 0.0266
+        },
+        {
+          "feature_key": "koi_kepmag",
+          "feature": "Kepler / Optical Mag",
+          "category": "Host Star",
+          "importance": 0.0214
+        }
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "baseline": 0.0
+        },
+        {
+          "fpr": 0.0021,
+          "tpr": 0.081,
+          "baseline": 0.0021
+        },
+        {
+          "fpr": 0.0031,
+          "tpr": 0.3578,
+          "baseline": 0.0031
+        },
+        {
+          "fpr": 0.0051,
+          "tpr": 0.3785,
+          "baseline": 0.0051
+        },
+        {
+          "fpr": 0.0072,
+          "tpr": 0.3955,
+          "baseline": 0.0072
+        },
+        {
+          "fpr": 0.0092,
+          "tpr": 0.4991,
+          "baseline": 0.0092
+        },
+        {
+          "fpr": 0.0103,
+          "tpr": 0.5235,
+          "baseline": 0.0103
+        },
+        {
+          "fpr": 0.0123,
+          "tpr": 0.6158,
+          "baseline": 0.0123
+        },
+        {
+          "fpr": 0.0154,
+          "tpr": 0.6328,
+          "baseline": 0.0154
+        },
+        {
+          "fpr": 0.0164,
+          "tpr": 0.6949,
+          "baseline": 0.0164
+        },
+        {
+          "fpr": 0.0185,
+          "tpr": 0.7288,
+          "baseline": 0.0185
+        },
+        {
+          "fpr": 0.0205,
+          "tpr": 0.7571,
+          "baseline": 0.0205
+        },
+        {
+          "fpr": 0.0226,
+          "tpr": 0.7872,
+          "baseline": 0.0226
+        },
+        {
+          "fpr": 0.0236,
+          "tpr": 0.7928,
+          "baseline": 0.0236
+        },
+        {
+          "fpr": 0.0257,
+          "tpr": 0.8154,
+          "baseline": 0.0257
+        },
+        {
+          "fpr": 0.0287,
+          "tpr": 0.823,
+          "baseline": 0.0287
+        },
+        {
+          "fpr": 0.0298,
+          "tpr": 0.8512,
+          "baseline": 0.0298
+        },
+        {
+          "fpr": 0.0318,
+          "tpr": 0.8569,
+          "baseline": 0.0318
+        },
+        {
+          "fpr": 0.037,
+          "tpr": 0.8606,
+          "baseline": 0.037
+        },
+        {
+          "fpr": 0.0411,
+          "tpr": 0.8719,
+          "baseline": 0.0411
+        },
+        {
+          "fpr": 0.0421,
+          "tpr": 0.8908,
+          "baseline": 0.0421
+        },
+        {
+          "fpr": 0.0441,
+          "tpr": 0.8983,
+          "baseline": 0.0441
+        },
+        {
+          "fpr": 0.0462,
+          "tpr": 0.9002,
+          "baseline": 0.0462
+        },
+        {
+          "fpr": 0.0472,
+          "tpr": 0.9096,
+          "baseline": 0.0472
+        },
+        {
+          "fpr": 0.0534,
+          "tpr": 0.9171,
+          "baseline": 0.0534
+        },
+        {
+          "fpr": 0.0595,
+          "tpr": 0.919,
+          "baseline": 0.0595
+        },
+        {
+          "fpr": 0.0678,
+          "tpr": 0.9228,
+          "baseline": 0.0678
+        },
+        {
+          "fpr": 0.0688,
+          "tpr": 0.9341,
+          "baseline": 0.0688
+        },
+        {
+          "fpr": 0.078,
+          "tpr": 0.9435,
+          "baseline": 0.078
+        },
+        {
+          "fpr": 0.0862,
+          "tpr": 0.9454,
+          "baseline": 0.0862
+        },
+        {
+          "fpr": 0.0883,
+          "tpr": 0.9492,
+          "baseline": 0.0883
+        },
+        {
+          "fpr": 0.0996,
+          "tpr": 0.9548,
+          "baseline": 0.0996
+        },
+        {
+          "fpr": 0.1099,
+          "tpr": 0.9567,
+          "baseline": 0.1099
+        },
+        {
+          "fpr": 0.1181,
+          "tpr": 0.9605,
+          "baseline": 0.1181
+        },
+        {
+          "fpr": 0.1191,
+          "tpr": 0.9642,
+          "baseline": 0.1191
+        },
+        {
+          "fpr": 0.1345,
+          "tpr": 0.9699,
+          "baseline": 0.1345
+        },
+        {
+          "fpr": 0.1458,
+          "tpr": 0.9718,
+          "baseline": 0.1458
+        },
+        {
+          "fpr": 0.1468,
+          "tpr": 0.9774,
+          "baseline": 0.1468
+        },
+        {
+          "fpr": 0.1571,
+          "tpr": 0.9812,
+          "baseline": 0.1571
+        },
+        {
+          "fpr": 0.1612,
+          "tpr": 0.9831,
+          "baseline": 0.1612
+        },
+        {
+          "fpr": 0.1704,
+          "tpr": 0.9868,
+          "baseline": 0.1704
+        },
+        {
+          "fpr": 0.1889,
+          "tpr": 0.9906,
+          "baseline": 0.1889
+        },
+        {
+          "fpr": 0.229,
+          "tpr": 0.9944,
+          "baseline": 0.229
+        },
+        {
+          "fpr": 0.4559,
+          "tpr": 0.9962,
+          "baseline": 0.4559
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "baseline": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.064,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.1243,
+          "precision": 0.9706
+        },
+        {
+          "recall": 0.1883,
+          "precision": 0.9804
+        },
+        {
+          "recall": 0.2524,
+          "precision": 0.9853
+        },
+        {
+          "recall": 0.3164,
+          "precision": 0.9825
+        },
+        {
+          "recall": 0.3766,
+          "precision": 0.9756
+        },
+        {
+          "recall": 0.4369,
+          "precision": 0.9707
+        },
+        {
+          "recall": 0.4991,
+          "precision": 0.9707
+        },
+        {
+          "recall": 0.5574,
+          "precision": 0.9642
+        },
+        {
+          "recall": 0.6196,
+          "precision": 0.962
+        },
+        {
+          "recall": 0.678,
+          "precision": 0.9574
+        },
+        {
+          "recall": 0.7363,
+          "precision": 0.9537
+        },
+        {
+          "recall": 0.7928,
+          "precision": 0.9482
+        },
+        {
+          "recall": 0.8456,
+          "precision": 0.9393
+        },
+        {
+          "recall": 0.8889,
+          "precision": 0.9201
+        },
+        {
+          "recall": 0.9209,
+          "precision": 0.894
+        },
+        {
+          "recall": 0.9435,
+          "precision": 0.8623
+        },
+        {
+          "recall": 0.9567,
+          "precision": 0.826
+        },
+        {
+          "recall": 0.9699,
+          "precision": 0.7935
+        },
+        {
+          "recall": 0.9849,
+          "precision": 0.7646
+        },
+        {
+          "recall": 0.9906,
+          "precision": 0.7326
+        },
+        {
+          "recall": 0.9944,
+          "precision": 0.7021
+        },
+        {
+          "recall": 0.9944,
+          "precision": 0.6718
+        },
+        {
+          "recall": 0.9962,
+          "precision": 0.6451
+        },
+        {
+          "recall": 0.9962,
+          "precision": 0.6187
+        },
+        {
+          "recall": 0.9962,
+          "precision": 0.5951
+        },
+        {
+          "recall": 0.9962,
+          "precision": 0.5731
+        },
+        {
+          "recall": 0.9962,
+          "precision": 0.5528
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.5348
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.5166
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.5
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.4845
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.4699
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.457
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4436
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4314
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4198
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4088
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3983
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3882
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3787
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3698
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3612
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3528
+        }
+      ]
+    },
+    {
+      "model_id": "random_forest",
+      "model_name": "Random Forest Classifier",
+      "description": "Class-balanced ensemble of decision trees tuned via star-grouped cross-validation.",
+      "best_params": {
+        "max_depth": 20,
+        "min_samples_leaf": 3,
+        "n_estimators": 200
+      },
+      "cv_pr_auc": 0.9502,
+      "accuracy": 0.9276,
+      "precision": 0.885,
+      "recall": 0.9134,
+      "f1_score": 0.899,
+      "roc_auc": 0.9737,
+      "pr_auc": 0.9423,
+      "confusion_matrix": {
+        "tp": 485,
+        "fp": 63,
+        "fn": 46,
+        "tn": 911
+      },
+      "feature_importance": [
+        {
+          "feature_key": "duty_cycle",
+          "feature": "Transit Duty Cycle (d/P)",
+          "category": "Transit Geometry",
+          "importance": 0.1699
+        },
+        {
+          "feature_key": "log_prad",
+          "feature": "Log10 Planet Radius (R\u2295)",
+          "category": "Planetary Estimate",
+          "importance": 0.1541
+        },
+        {
+          "feature_key": "log_snr",
+          "feature": "Log10 Transit SNR",
+          "category": "Signal Strength",
+          "importance": 0.1085
+        },
+        {
+          "feature_key": "log_period",
+          "feature": "Log10 Orbital Period (d)",
+          "category": "Transit Geometry",
+          "importance": 0.0897
+        },
+        {
+          "feature_key": "koi_teq",
+          "feature": "Equilibrium Temp (K)",
+          "category": "Planetary Estimate",
+          "importance": 0.0782
+        },
+        {
+          "feature_key": "koi_impact",
+          "feature": "Impact Parameter (b)",
+          "category": "Transit Geometry",
+          "importance": 0.0766
+        },
+        {
+          "feature_key": "approx_radius_ratio",
+          "feature": "Approx. Radius Ratio (Rp/R*)",
+          "category": "Planetary Estimate",
+          "importance": 0.0693
+        },
+        {
+          "feature_key": "depth_per_snr",
+          "feature": "Depth / SNR Noise Proxy",
+          "category": "Signal Strength",
+          "importance": 0.0563
+        },
+        {
+          "feature_key": "log_depth",
+          "feature": "Log10 Transit Depth (ppm)",
+          "category": "Signal Strength",
+          "importance": 0.0536
+        },
+        {
+          "feature_key": "koi_duration",
+          "feature": "Transit Duration (hr)",
+          "category": "Transit Geometry",
+          "importance": 0.048
+        },
+        {
+          "feature_key": "koi_steff",
+          "feature": "Stellar Teff (K)",
+          "category": "Host Star",
+          "importance": 0.0362
+        },
+        {
+          "feature_key": "koi_srad",
+          "feature": "Stellar Radius (R\u2609)",
+          "category": "Host Star",
+          "importance": 0.0241
+        },
+        {
+          "feature_key": "koi_slogg",
+          "feature": "Stellar log(g)",
+          "category": "Host Star",
+          "importance": 0.0214
+        },
+        {
+          "feature_key": "koi_kepmag",
+          "feature": "Kepler / Optical Mag",
+          "category": "Host Star",
+          "importance": 0.014
+        }
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "baseline": 0.0
+        },
+        {
+          "fpr": 0.001,
+          "tpr": 0.096,
+          "baseline": 0.001
+        },
+        {
+          "fpr": 0.0041,
+          "tpr": 0.3032,
+          "baseline": 0.0041
+        },
+        {
+          "fpr": 0.0062,
+          "tpr": 0.4143,
+          "baseline": 0.0062
+        },
+        {
+          "fpr": 0.0092,
+          "tpr": 0.4463,
+          "baseline": 0.0092
+        },
+        {
+          "fpr": 0.0113,
+          "tpr": 0.5254,
+          "baseline": 0.0113
+        },
+        {
+          "fpr": 0.0144,
+          "tpr": 0.5367,
+          "baseline": 0.0144
+        },
+        {
+          "fpr": 0.0164,
+          "tpr": 0.5744,
+          "baseline": 0.0164
+        },
+        {
+          "fpr": 0.0195,
+          "tpr": 0.5838,
+          "baseline": 0.0195
+        },
+        {
+          "fpr": 0.0216,
+          "tpr": 0.6685,
+          "baseline": 0.0216
+        },
+        {
+          "fpr": 0.0236,
+          "tpr": 0.7307,
+          "baseline": 0.0236
+        },
+        {
+          "fpr": 0.0277,
+          "tpr": 0.7627,
+          "baseline": 0.0277
+        },
+        {
+          "fpr": 0.0298,
+          "tpr": 0.7853,
+          "baseline": 0.0298
+        },
+        {
+          "fpr": 0.0329,
+          "tpr": 0.7947,
+          "baseline": 0.0329
+        },
+        {
+          "fpr": 0.0349,
+          "tpr": 0.8173,
+          "baseline": 0.0349
+        },
+        {
+          "fpr": 0.039,
+          "tpr": 0.8305,
+          "baseline": 0.039
+        },
+        {
+          "fpr": 0.0411,
+          "tpr": 0.8418,
+          "baseline": 0.0411
+        },
+        {
+          "fpr": 0.0472,
+          "tpr": 0.8569,
+          "baseline": 0.0472
+        },
+        {
+          "fpr": 0.0503,
+          "tpr": 0.8682,
+          "baseline": 0.0503
+        },
+        {
+          "fpr": 0.0524,
+          "tpr": 0.8795,
+          "baseline": 0.0524
+        },
+        {
+          "fpr": 0.0595,
+          "tpr": 0.8908,
+          "baseline": 0.0595
+        },
+        {
+          "fpr": 0.0616,
+          "tpr": 0.9021,
+          "baseline": 0.0616
+        },
+        {
+          "fpr": 0.0698,
+          "tpr": 0.9134,
+          "baseline": 0.0698
+        },
+        {
+          "fpr": 0.0883,
+          "tpr": 0.9322,
+          "baseline": 0.0883
+        },
+        {
+          "fpr": 0.0945,
+          "tpr": 0.9397,
+          "baseline": 0.0945
+        },
+        {
+          "fpr": 0.0986,
+          "tpr": 0.9454,
+          "baseline": 0.0986
+        },
+        {
+          "fpr": 0.115,
+          "tpr": 0.9492,
+          "baseline": 0.115
+        },
+        {
+          "fpr": 0.1232,
+          "tpr": 0.9586,
+          "baseline": 0.1232
+        },
+        {
+          "fpr": 0.1407,
+          "tpr": 0.9642,
+          "baseline": 0.1407
+        },
+        {
+          "fpr": 0.155,
+          "tpr": 0.968,
+          "baseline": 0.155
+        },
+        {
+          "fpr": 0.1756,
+          "tpr": 0.9755,
+          "baseline": 0.1756
+        },
+        {
+          "fpr": 0.2012,
+          "tpr": 0.9793,
+          "baseline": 0.2012
+        },
+        {
+          "fpr": 0.2207,
+          "tpr": 0.9849,
+          "baseline": 0.2207
+        },
+        {
+          "fpr": 0.2433,
+          "tpr": 0.9887,
+          "baseline": 0.2433
+        },
+        {
+          "fpr": 0.2618,
+          "tpr": 0.9944,
+          "baseline": 0.2618
+        },
+        {
+          "fpr": 0.4199,
+          "tpr": 0.9981,
+          "baseline": 0.4199
+        },
+        {
+          "fpr": 0.6684,
+          "tpr": 1.0,
+          "baseline": 0.6684
+        },
+        {
+          "fpr": 0.7115,
+          "tpr": 1.0,
+          "baseline": 0.7115
+        },
+        {
+          "fpr": 0.7639,
+          "tpr": 1.0,
+          "baseline": 0.7639
+        },
+        {
+          "fpr": 0.7864,
+          "tpr": 1.0,
+          "baseline": 0.7864
+        },
+        {
+          "fpr": 0.8008,
+          "tpr": 1.0,
+          "baseline": 0.8008
+        },
+        {
+          "fpr": 0.8244,
+          "tpr": 1.0,
+          "baseline": 0.8244
+        },
+        {
+          "fpr": 0.8532,
+          "tpr": 1.0,
+          "baseline": 0.8532
+        },
+        {
+          "fpr": 0.8819,
+          "tpr": 1.0,
+          "baseline": 0.8819
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "baseline": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.0546,
+          "precision": 0.9667
+        },
+        {
+          "recall": 0.1092,
+          "precision": 0.9667
+        },
+        {
+          "recall": 0.1657,
+          "precision": 0.9778
+        },
+        {
+          "recall": 0.2203,
+          "precision": 0.975
+        },
+        {
+          "recall": 0.2768,
+          "precision": 0.98
+        },
+        {
+          "recall": 0.3296,
+          "precision": 0.9722
+        },
+        {
+          "recall": 0.3842,
+          "precision": 0.9714
+        },
+        {
+          "recall": 0.4388,
+          "precision": 0.9668
+        },
+        {
+          "recall": 0.4915,
+          "precision": 0.9631
+        },
+        {
+          "recall": 0.5405,
+          "precision": 0.9535
+        },
+        {
+          "recall": 0.5876,
+          "precision": 0.9426
+        },
+        {
+          "recall": 0.6441,
+          "precision": 0.9474
+        },
+        {
+          "recall": 0.6949,
+          "precision": 0.9437
+        },
+        {
+          "recall": 0.7458,
+          "precision": 0.9406
+        },
+        {
+          "recall": 0.7928,
+          "precision": 0.9314
+        },
+        {
+          "recall": 0.8343,
+          "precision": 0.9191
+        },
+        {
+          "recall": 0.8701,
+          "precision": 0.9023
+        },
+        {
+          "recall": 0.904,
+          "precision": 0.8856
+        },
+        {
+          "recall": 0.9303,
+          "precision": 0.8636
+        },
+        {
+          "recall": 0.9473,
+          "precision": 0.8355
+        },
+        {
+          "recall": 0.9605,
+          "precision": 0.807
+        },
+        {
+          "recall": 0.968,
+          "precision": 0.7753
+        },
+        {
+          "recall": 0.9755,
+          "precision": 0.7475
+        },
+        {
+          "recall": 0.9812,
+          "precision": 0.7206
+        },
+        {
+          "recall": 0.9887,
+          "precision": 0.6972
+        },
+        {
+          "recall": 0.9944,
+          "precision": 0.6743
+        },
+        {
+          "recall": 0.9944,
+          "precision": 0.6494
+        },
+        {
+          "recall": 0.9962,
+          "precision": 0.6275
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.6071
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.5863
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.5675
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5508
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5342
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5186
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5038
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4899
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4762
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4634
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4515
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4396
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4282
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4178
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4044
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3528
+        }
+      ]
+    },
+    {
+      "model_id": "logistic_regression",
+      "model_name": "Logistic Regression (Baseline)",
+      "description": "Standardized linear baseline with balanced class weights establishing a transparent performance floor.",
+      "best_params": {
+        "C": 5.0
+      },
+      "cv_pr_auc": 0.8981,
+      "accuracy": 0.8651,
+      "precision": 0.7637,
+      "recall": 0.8945,
+      "f1_score": 0.8239,
+      "roc_auc": 0.9389,
+      "pr_auc": 0.8701,
+      "confusion_matrix": {
+        "tp": 475,
+        "fp": 147,
+        "fn": 56,
+        "tn": 827
+      },
+      "feature_importance": [
+        {
+          "feature_key": "approx_radius_ratio",
+          "feature": "Approx. Radius Ratio (Rp/R*)",
+          "category": "Planetary Estimate",
+          "importance": 0.2806
+        },
+        {
+          "feature_key": "duty_cycle",
+          "feature": "Transit Duty Cycle (d/P)",
+          "category": "Transit Geometry",
+          "importance": 0.1296
+        },
+        {
+          "feature_key": "log_snr",
+          "feature": "Log10 Transit SNR",
+          "category": "Signal Strength",
+          "importance": 0.1165
+        },
+        {
+          "feature_key": "log_prad",
+          "feature": "Log10 Planet Radius (R\u2295)",
+          "category": "Planetary Estimate",
+          "importance": 0.0998
+        },
+        {
+          "feature_key": "koi_teq",
+          "feature": "Equilibrium Temp (K)",
+          "category": "Planetary Estimate",
+          "importance": 0.0855
+        },
+        {
+          "feature_key": "koi_slogg",
+          "feature": "Stellar log(g)",
+          "category": "Host Star",
+          "importance": 0.0642
+        },
+        {
+          "feature_key": "koi_srad",
+          "feature": "Stellar Radius (R\u2609)",
+          "category": "Host Star",
+          "importance": 0.0602
+        },
+        {
+          "feature_key": "log_period",
+          "feature": "Log10 Orbital Period (d)",
+          "category": "Transit Geometry",
+          "importance": 0.0594
+        },
+        {
+          "feature_key": "log_depth",
+          "feature": "Log10 Transit Depth (ppm)",
+          "category": "Signal Strength",
+          "importance": 0.0368
+        },
+        {
+          "feature_key": "depth_per_snr",
+          "feature": "Depth / SNR Noise Proxy",
+          "category": "Signal Strength",
+          "importance": 0.0334
+        },
+        {
+          "feature_key": "koi_kepmag",
+          "feature": "Kepler / Optical Mag",
+          "category": "Host Star",
+          "importance": 0.0156
+        },
+        {
+          "feature_key": "koi_duration",
+          "feature": "Transit Duration (hr)",
+          "category": "Transit Geometry",
+          "importance": 0.0144
+        },
+        {
+          "feature_key": "koi_impact",
+          "feature": "Impact Parameter (b)",
+          "category": "Transit Geometry",
+          "importance": 0.0039
+        },
+        {
+          "feature_key": "koi_steff",
+          "feature": "Stellar Teff (K)",
+          "category": "Host Star",
+          "importance": 0.0001
+        }
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "baseline": 0.0
+        },
+        {
+          "fpr": 0.0031,
+          "tpr": 0.1714,
+          "baseline": 0.0031
+        },
+        {
+          "fpr": 0.0082,
+          "tpr": 0.2637,
+          "baseline": 0.0082
+        },
+        {
+          "fpr": 0.0123,
+          "tpr": 0.3089,
+          "baseline": 0.0123
+        },
+        {
+          "fpr": 0.0164,
+          "tpr": 0.354,
+          "baseline": 0.0164
+        },
+        {
+          "fpr": 0.0195,
+          "tpr": 0.4105,
+          "baseline": 0.0195
+        },
+        {
+          "fpr": 0.0246,
+          "tpr": 0.4313,
+          "baseline": 0.0246
+        },
+        {
+          "fpr": 0.0277,
+          "tpr": 0.4576,
+          "baseline": 0.0277
+        },
+        {
+          "fpr": 0.0318,
+          "tpr": 0.5085,
+          "baseline": 0.0318
+        },
+        {
+          "fpr": 0.038,
+          "tpr": 0.5311,
+          "baseline": 0.038
+        },
+        {
+          "fpr": 0.0431,
+          "tpr": 0.5424,
+          "baseline": 0.0431
+        },
+        {
+          "fpr": 0.0462,
+          "tpr": 0.5838,
+          "baseline": 0.0462
+        },
+        {
+          "fpr": 0.0503,
+          "tpr": 0.6121,
+          "baseline": 0.0503
+        },
+        {
+          "fpr": 0.0565,
+          "tpr": 0.6422,
+          "baseline": 0.0565
+        },
+        {
+          "fpr": 0.0606,
+          "tpr": 0.6591,
+          "baseline": 0.0606
+        },
+        {
+          "fpr": 0.0647,
+          "tpr": 0.6667,
+          "baseline": 0.0647
+        },
+        {
+          "fpr": 0.0688,
+          "tpr": 0.6949,
+          "baseline": 0.0688
+        },
+        {
+          "fpr": 0.0729,
+          "tpr": 0.7269,
+          "baseline": 0.0729
+        },
+        {
+          "fpr": 0.0811,
+          "tpr": 0.7458,
+          "baseline": 0.0811
+        },
+        {
+          "fpr": 0.0842,
+          "tpr": 0.7608,
+          "baseline": 0.0842
+        },
+        {
+          "fpr": 0.0883,
+          "tpr": 0.7778,
+          "baseline": 0.0883
+        },
+        {
+          "fpr": 0.0934,
+          "tpr": 0.791,
+          "baseline": 0.0934
+        },
+        {
+          "fpr": 0.0986,
+          "tpr": 0.8079,
+          "baseline": 0.0986
+        },
+        {
+          "fpr": 0.1037,
+          "tpr": 0.8211,
+          "baseline": 0.1037
+        },
+        {
+          "fpr": 0.1109,
+          "tpr": 0.8343,
+          "baseline": 0.1109
+        },
+        {
+          "fpr": 0.117,
+          "tpr": 0.8418,
+          "baseline": 0.117
+        },
+        {
+          "fpr": 0.1222,
+          "tpr": 0.855,
+          "baseline": 0.1222
+        },
+        {
+          "fpr": 0.1253,
+          "tpr": 0.8663,
+          "baseline": 0.1253
+        },
+        {
+          "fpr": 0.1314,
+          "tpr": 0.8776,
+          "baseline": 0.1314
+        },
+        {
+          "fpr": 0.1427,
+          "tpr": 0.8851,
+          "baseline": 0.1427
+        },
+        {
+          "fpr": 0.1478,
+          "tpr": 0.8927,
+          "baseline": 0.1478
+        },
+        {
+          "fpr": 0.1581,
+          "tpr": 0.9021,
+          "baseline": 0.1581
+        },
+        {
+          "fpr": 0.1632,
+          "tpr": 0.9096,
+          "baseline": 0.1632
+        },
+        {
+          "fpr": 0.1776,
+          "tpr": 0.9153,
+          "baseline": 0.1776
+        },
+        {
+          "fpr": 0.1838,
+          "tpr": 0.9266,
+          "baseline": 0.1838
+        },
+        {
+          "fpr": 0.1889,
+          "tpr": 0.9379,
+          "baseline": 0.1889
+        },
+        {
+          "fpr": 0.1951,
+          "tpr": 0.9435,
+          "baseline": 0.1951
+        },
+        {
+          "fpr": 0.2166,
+          "tpr": 0.951,
+          "baseline": 0.2166
+        },
+        {
+          "fpr": 0.2269,
+          "tpr": 0.9605,
+          "baseline": 0.2269
+        },
+        {
+          "fpr": 0.2341,
+          "tpr": 0.9699,
+          "baseline": 0.2341
+        },
+        {
+          "fpr": 0.2782,
+          "tpr": 0.9755,
+          "baseline": 0.2782
+        },
+        {
+          "fpr": 0.3747,
+          "tpr": 0.9812,
+          "baseline": 0.3747
+        },
+        {
+          "fpr": 0.4446,
+          "tpr": 0.9868,
+          "baseline": 0.4446
+        },
+        {
+          "fpr": 0.4805,
+          "tpr": 0.9944,
+          "baseline": 0.4805
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "baseline": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.0603,
+          "precision": 0.9412
+        },
+        {
+          "recall": 0.1224,
+          "precision": 0.9559
+        },
+        {
+          "recall": 0.1846,
+          "precision": 0.9608
+        },
+        {
+          "recall": 0.2429,
+          "precision": 0.9485
+        },
+        {
+          "recall": 0.3013,
+          "precision": 0.9357
+        },
+        {
+          "recall": 0.354,
+          "precision": 0.9171
+        },
+        {
+          "recall": 0.4105,
+          "precision": 0.9121
+        },
+        {
+          "recall": 0.4633,
+          "precision": 0.9011
+        },
+        {
+          "recall": 0.5122,
+          "precision": 0.886
+        },
+        {
+          "recall": 0.5631,
+          "precision": 0.8743
+        },
+        {
+          "recall": 0.6139,
+          "precision": 0.867
+        },
+        {
+          "recall": 0.661,
+          "precision": 0.8561
+        },
+        {
+          "recall": 0.7043,
+          "precision": 0.8423
+        },
+        {
+          "recall": 0.7514,
+          "precision": 0.8347
+        },
+        {
+          "recall": 0.7928,
+          "precision": 0.8207
+        },
+        {
+          "recall": 0.8286,
+          "precision": 0.8044
+        },
+        {
+          "recall": 0.8644,
+          "precision": 0.79
+        },
+        {
+          "recall": 0.8908,
+          "precision": 0.7691
+        },
+        {
+          "recall": 0.9115,
+          "precision": 0.7458
+        },
+        {
+          "recall": 0.9379,
+          "precision": 0.7281
+        },
+        {
+          "recall": 0.9529,
+          "precision": 0.7047
+        },
+        {
+          "recall": 0.9718,
+          "precision": 0.6862
+        },
+        {
+          "recall": 0.9736,
+          "precision": 0.6578
+        },
+        {
+          "recall": 0.9812,
+          "precision": 0.6354
+        },
+        {
+          "recall": 0.9812,
+          "precision": 0.6094
+        },
+        {
+          "recall": 0.9831,
+          "precision": 0.5872
+        },
+        {
+          "recall": 0.9849,
+          "precision": 0.5666
+        },
+        {
+          "recall": 0.9868,
+          "precision": 0.5475
+        },
+        {
+          "recall": 0.9925,
+          "precision": 0.5318
+        },
+        {
+          "recall": 0.9981,
+          "precision": 0.5166
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5009
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4854
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4707
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.457
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4436
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4314
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4198
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4088
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3983
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3882
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3787
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3698
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3612
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3528
+        }
+      ]
+    }
+  ],
+  "candidate_cohort_scoring": {
+    "total_candidates_scored": 1873,
+    "high_priority_ge_0_7": 466,
+    "moderate_priority_0_4_to_0_7": 236,
+    "low_priority_lt_0_4": 1171,
+    "sample_predictions": [
+      {
+        "kepoi_name": "K01861.01",
+        "kepid": 3648437,
+        "period_days": 17.5044,
+        "depth_ppm": 725.4,
+        "snr": 47.5,
+        "planet_probability": 0.9982,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K01856.01",
+        "kepid": 11570749,
+        "period_days": 46.2991,
+        "depth_ppm": 854.9,
+        "snr": 55.0,
+        "planet_probability": 0.9962,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K02449.01",
+        "kepid": 12208631,
+        "period_days": 53.358,
+        "depth_ppm": 736.1,
+        "snr": 19.7,
+        "planet_probability": 0.9962,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K00501.01",
+        "kepid": 4951877,
+        "period_days": 24.7963,
+        "depth_ppm": 574.4,
+        "snr": 43.6,
+        "planet_probability": 0.9961,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K01803.01",
+        "kepid": 4349442,
+        "period_days": 4.5393,
+        "depth_ppm": 798.1,
+        "snr": 50.3,
+        "planet_probability": 0.996,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K00268.01",
+        "kepid": 3425851,
+        "period_days": 110.3784,
+        "depth_ppm": 489.8,
+        "snr": 108.9,
+        "planet_probability": 0.9957,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K02009.01",
+        "kepid": 2449431,
+        "period_days": 86.7491,
+        "depth_ppm": 547.1,
+        "snr": 35.7,
+        "planet_probability": 0.9956,
+        "priority_band": "High Priority Candidate"
+      },
+      {
+        "kepoi_name": "K02691.01",
+        "kepid": 4552729,
+        "period_days": 97.4463,
+        "depth_ppm": 2141.1,
+        "snr": 62.8,
+        "planet_probability": 0.9954,
+        "priority_band": "High Priority Candidate"
+      }
+    ]
+  },
+  "limitations": [
+    "A machine learning probability score is a candidate prioritization aid and NEVER confirms a new exoplanet.",
+    "True exoplanet confirmation requires independent follow-up (radial velocity mass constraints, high-resolution speckle/AO imaging, or transit timing variations) to rule out blended eclipsing binaries.",
+    "Models are trained on NASA Kepler KOI cumulative dispositions (CONFIRMED vs. FALSE POSITIVE); TESS or K2 observations may experience domain shift due to different pixel scales and shorter baselines.",
+    "NASA vetting flags (koi_score, koi_fpflag_*) were intentionally excluded to prevent label leakage, so predictions rely solely on physical transit & stellar observables.",
+    "Class imbalance (~36% CONFIRMED vs. ~64% FALSE POSITIVE) makes Accuracy alone misleading; evaluate Precision, Recall, PR-AUC, and ROC-AUC together."
+  ]
+}

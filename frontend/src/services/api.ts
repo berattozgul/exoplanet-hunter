@@ -1,9 +1,13 @@
 import axios, { AxiosError, type AxiosInstance } from 'axios';
 import type {
   HealthResponse,
+  MlMetricsResponse,
+  MlPredictRequest,
+  MlPredictResponse,
   NasaLightCurveResponse,
   NasaTargetDetailResponse,
   NasaTargetListResponse,
+  TargetMlPredictionResponse,
   TransitDetectionResponse,
 } from '../types/api';
 
@@ -124,6 +128,40 @@ export async function fetchTransitDetection(
 ): Promise<TransitDetectionResponse> {
   const { data } = await api.get<TransitDetectionResponse>(
     `/transits/${encodeURIComponent(targetId)}`,
+    {
+      params,
+      timeout: 65000,
+    }
+  );
+  return data;
+}
+
+export async function fetchMlMetrics(): Promise<MlMetricsResponse> {
+  const { data } = await api.get<MlMetricsResponse>('/ml/metrics', {
+    timeout: 15000,
+  });
+  return data;
+}
+
+export async function predictMlFromFeatures(
+  payload: MlPredictRequest
+): Promise<MlPredictResponse> {
+  const { data } = await api.post<MlPredictResponse>('/ml/predict', payload, {
+    timeout: 15000,
+  });
+  return data;
+}
+
+export async function predictMlFromTarget(
+  targetId: string,
+  params: {
+    model_id?: 'xgboost' | 'random_forest' | 'logistic_regression';
+    mission?: string;
+    catalog_name?: string;
+  } = {}
+): Promise<TargetMlPredictionResponse> {
+  const { data } = await api.get<TargetMlPredictionResponse>(
+    `/ml/predict-target/${encodeURIComponent(targetId)}`,
     {
       params,
       timeout: 65000,

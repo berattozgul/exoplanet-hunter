@@ -279,3 +279,135 @@ export interface TransitDetectionResponse {
   limitations: string[];
   retrieved_at: string;
 }
+
+export interface MlConfusionMatrix {
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+}
+
+export interface MlFeatureImportanceItem {
+  feature_key: string;
+  feature: string;
+  category: string;
+  importance: number;
+}
+
+export interface MlRocPoint {
+  fpr: number;
+  tpr: number;
+  baseline: number;
+}
+
+export interface MlPrPoint {
+  recall: number;
+  precision: number;
+}
+
+export interface TrainedModelMetrics {
+  model_id: 'xgboost' | 'random_forest' | 'logistic_regression' | string;
+  model_name: string;
+  description: string;
+  best_params: Record<string, unknown>;
+  cv_pr_auc: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1_score: number;
+  roc_auc: number;
+  pr_auc: number;
+  confusion_matrix: MlConfusionMatrix;
+  feature_importance: MlFeatureImportanceItem[];
+  roc_curve: MlRocPoint[];
+  pr_curve: MlPrPoint[];
+}
+
+export interface CandidateScoreSample {
+  kepoi_name: string;
+  kepid: number;
+  period_days: number;
+  depth_ppm: number;
+  snr: number | null;
+  planet_probability: number;
+  priority_band: string;
+}
+
+export interface CandidateCohortScoring {
+  total_candidates_scored: number;
+  high_priority_ge_0_7: number;
+  moderate_priority_0_4_to_0_7: number;
+  low_priority_lt_0_4: number;
+  sample_predictions: CandidateScoreSample[];
+}
+
+export interface DatasetSplitSummary {
+  source: string;
+  total_rows: number;
+  confirmed_count: number;
+  false_positive_count: number;
+  candidate_count: number;
+  labeled_used_for_supervised: number;
+  train_samples: number;
+  test_samples: number;
+  train_unique_stars: number;
+  test_unique_stars: number;
+  overlapping_host_stars: number;
+  positive_class_rate_pct: number;
+  split_strategy: string;
+  imbalance_strategy: string;
+  feature_count: number;
+  feature_names: string[];
+  excluded_leakage_columns: string[];
+}
+
+export interface MlMetricsResponse {
+  trained_at: string;
+  best_model_id: string;
+  dataset: DatasetSplitSummary;
+  models: TrainedModelMetrics[];
+  candidate_cohort_scoring: CandidateCohortScoring;
+  limitations: string[];
+}
+
+export interface MlPredictRequest {
+  model_id: 'xgboost' | 'random_forest' | 'logistic_regression';
+  period_days: number;
+  duration_hrs: number;
+  depth_ppm: number;
+  snr: number;
+  impact?: number | null;
+  planet_radius_re?: number | null;
+  equilibrium_temp_k?: number | null;
+  stellar_teff_k?: number | null;
+  stellar_radius_rsun?: number | null;
+  stellar_slogg?: number | null;
+  magnitude?: number | null;
+}
+
+export interface MlPredictResponse {
+  model_id: string;
+  model_name: string;
+  planet_candidate_probability: number;
+  false_positive_probability: number;
+  predicted_label: string;
+  priority_tier: string;
+  used_features: Record<string, number | null>;
+  imputed_features: string[];
+  scientific_disclaimer: string;
+  predicted_at: string;
+}
+
+export interface TargetMlPredictionResponse {
+  target_query: string;
+  fits_filename: string;
+  sector_or_quarter: string | null;
+  bls_period_days: number;
+  bls_duration_hrs: number;
+  bls_depth_ppm: number;
+  bls_sde: number;
+  bls_snr: number;
+  catalog_planet_name: string | null;
+  catalog_assessment: string;
+  prediction: MlPredictResponse;
+}
