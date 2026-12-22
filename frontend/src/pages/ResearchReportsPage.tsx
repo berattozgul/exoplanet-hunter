@@ -197,16 +197,16 @@ export function ResearchReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Phase 7 · File-Based Storage (FITS · Parquet · CSV · JSON)"
-        title="Research Reports & Analysis History"
-        description="Browse saved light curve analyses, BLS transit detections, and ML predictions stored cleanly on disk without any database server. Export structured records in CSV or JSON."
+        eyebrow="Archive & Exports"
+        title="Research Reports & History"
+        description="Review saved light curve, BLS transit, and ML prediction records stored locally as FITS, Parquet, CSV, and JSON."
         showDemoBadge={false}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={getHistoryExportUrl('csv', typeFilter)}
               download
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-100 transition hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#25523f] bg-[#12271e] px-3 py-1.5 text-xs font-medium text-emerald-100 transition hover:bg-[#173327]"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
               Export History CSV
@@ -214,7 +214,7 @@ export function ResearchReportsPage() {
             <a
               href={getHistoryExportUrl('json', typeFilter)}
               download
-              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#324b75] bg-[#1a2942] px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-[#223657]"
             >
               <FileJson className="h-3.5 w-3.5" />
               Export History JSON
@@ -223,7 +223,7 @@ export function ResearchReportsPage() {
               type="button"
               onClick={() => void loadHistory()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2b303c] bg-[#161920] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#1e222c] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -277,17 +277,17 @@ export function ResearchReportsPage() {
       </section>
 
       {corruptedFiles.length > 0 ? (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-3 text-xs text-amber-200">
+        <div className="rounded-md border border-amber-500/30 bg-amber-950/20 px-4 py-3 text-xs text-amber-200">
           Skipped {corruptedFiles.length} corrupted/invalid JSON file(s):{' '}
           <code className="font-mono">{corruptedFiles.join(', ')}</code>
         </div>
       ) : null}
 
       {/* Type Filters */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 px-5 py-3.5">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#222630] bg-[#12141a] px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-            <FolderKanban className="h-3.5 w-3.5 text-blue-400" />
+            <FolderKanban className="h-3.5 w-3.5 text-[#6c98eb]" />
             Analysis Type:
           </span>
           {(
@@ -305,8 +305,8 @@ export function ResearchReportsPage() {
               onClick={() => setTypeFilter(val)}
               className={`rounded-lg border px-2.5 py-1 text-xs transition ${
                 typeFilter === val
-                  ? 'border-blue-500/45 bg-blue-500/15 text-blue-200'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  ? 'border-[#3a5788] bg-[#1a2942] text-blue-200'
+                  : 'border-[#242934] bg-[#161920]/70 text-slate-400 hover:border-[#2b303c] hover:text-slate-200'
               }`}
             >
               {label}
@@ -338,13 +338,13 @@ export function ResearchReportsPage() {
             />
           </div>
 
-          <article className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-6 xl:col-span-5">
+          <article className="flex flex-col justify-between rounded-lg border border-[#222630] bg-[#12141a] p-6 xl:col-span-5">
             {detailLoading ? (
               <LoadingState compact message="Loading saved JSON record..." />
             ) : selectedRecord ? (
               <>
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800/70 pb-4">
+                  <div className="border-b border-[#1f232c] pb-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={TYPE_BADGE[selectedRecord.analysis_type]}>
                         {TYPE_LABELS[selectedRecord.analysis_type]}
@@ -359,7 +359,7 @@ export function ResearchReportsPage() {
                     <div className="mt-1 flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-400">
                       <span>{selectedRecord.analysis_id}</span>
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3 w-3 text-violet-400" />
+                        <Calendar className="h-3 w-3 text-[#9a8ec2]" />
                         {new Date(selectedRecord.created_at).toLocaleString()}
                       </span>
                     </div>
@@ -368,14 +368,14 @@ export function ResearchReportsPage() {
                   {/* Key Metrics */}
                   {Object.keys(selectedRecord.metrics).length > 0 ? (
                     <div className="space-y-2">
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-blue-300">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#8eb4f5]">
                         Recorded Metrics
                       </h3>
                       <dl className="grid grid-cols-2 gap-2 text-xs">
                         {Object.entries(selectedRecord.metrics).map(([k, v]) => (
                           <div
                             key={k}
-                            className="rounded-lg border border-slate-800/70 bg-[#050914] p-2.5"
+                            className="rounded-lg border border-[#1f232c] bg-[#0e1015] p-2.5"
                           >
                             <dt className="truncate text-[10px] text-slate-400">
                               {k}
@@ -391,12 +391,12 @@ export function ResearchReportsPage() {
 
                   {/* File References (Raw FITS + Processed Parquet) */}
                   <div className="space-y-2">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#b4abdc]">
                       Linked Data Files (No Bloated Arrays in JSON)
                     </h3>
                     <div className="space-y-2 text-xs">
                       {selectedRecord.raw_observation_ref ? (
-                        <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                        <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium text-slate-200">
                               Original FITS
@@ -413,14 +413,14 @@ export function ResearchReportsPage() {
                                 : 'Missing'}
                             </Badge>
                           </div>
-                          <p className="mt-1 truncate font-mono text-[11px] text-blue-300">
+                          <p className="mt-1 truncate font-mono text-[11px] text-[#8eb4f5]">
                             {selectedRecord.raw_observation_ref.relative_path}
                           </p>
                         </div>
                       ) : null}
 
                       {selectedRecord.processed_data_ref ? (
-                        <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                        <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium text-slate-200">
                               Processed Table (
@@ -432,14 +432,14 @@ export function ResearchReportsPage() {
                               rows
                             </Badge>
                           </div>
-                          <p className="mt-1 truncate font-mono text-[11px] text-emerald-300">
+                          <p className="mt-1 truncate font-mono text-[11px] text-[#78c99e]">
                             {selectedRecord.processed_data_ref.relative_path}
                           </p>
                         </div>
                       ) : null}
 
                       {selectedRecord.record_file ? (
-                        <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                        <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                           <span className="font-medium text-slate-300">
                             JSON Metadata Record
                           </span>
@@ -452,7 +452,7 @@ export function ResearchReportsPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-4">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#1f232c] pt-4">
                   <div className="flex flex-wrap gap-2">
                     <a
                       href={getAnalysisExportUrl(
@@ -460,7 +460,7 @@ export function ResearchReportsPage() {
                         'csv'
                       )}
                       download
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-100 transition hover:bg-emerald-500/25"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#25523f] bg-[#12271e] px-3 py-1.5 text-xs font-medium text-emerald-100 transition hover:bg-[#173327]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       CSV
@@ -471,7 +471,7 @@ export function ResearchReportsPage() {
                         'json'
                       )}
                       download
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#324b75] bg-[#1a2942] px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-[#223657]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       JSON
@@ -481,7 +481,7 @@ export function ResearchReportsPage() {
                   <button
                     type="button"
                     onClick={() => void handleDelete(selectedRecord.analysis_id)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 transition hover:bg-rose-500/20"
+                    className="inline-flex items-center gap-1 rounded-md border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 transition hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete

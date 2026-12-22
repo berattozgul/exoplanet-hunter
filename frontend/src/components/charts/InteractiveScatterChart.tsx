@@ -76,13 +76,13 @@ export function InteractiveScatterChart<T extends object>({
             <ZAxis type="number" dataKey={zKey as string} range={[55, 220]} />
           ) : null}
           <Tooltip
-            cursor={{ strokeDasharray: '3 3', stroke: '#475569' }}
+            cursor={{ strokeDasharray: '3 3', stroke: '#4d5464' }}
             contentStyle={{
-              backgroundColor: '#070c1a',
-              borderColor: '#1e293b',
-              borderRadius: '0.75rem',
+              backgroundColor: '#14171f',
+              borderColor: '#2e3442',
+              borderRadius: '0.375rem',
               fontSize: '12px',
-              color: '#e2e8f0',
+              color: '#e6e8ec',
             }}
           />
           <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />

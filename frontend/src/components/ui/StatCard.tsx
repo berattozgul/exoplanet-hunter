@@ -12,18 +12,11 @@ interface StatCardProps {
   isDemo?: boolean;
 }
 
-const ACCENT_ICON_CLASSES: Record<AccentTone, string> = {
-  blue: 'border-blue-500/30 bg-blue-500/10 text-blue-400',
-  violet: 'border-violet-500/30 bg-violet-500/10 text-violet-400',
-  cyan: 'border-sky-500/30 bg-sky-500/10 text-sky-400',
-  emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-};
-
-const ACCENT_GLOW_CLASSES: Record<AccentTone, string> = {
-  blue: 'from-blue-500/10 via-transparent to-transparent',
-  violet: 'from-violet-500/10 via-transparent to-transparent',
-  cyan: 'from-sky-500/10 via-transparent to-transparent',
-  emerald: 'from-emerald-500/10 via-transparent to-transparent',
+const ACCENT_ICON_COLOR: Record<AccentTone, string> = {
+  blue: 'text-[#6c98eb]',
+  violet: 'text-[#a89ed4]',
+  cyan: 'text-[#7ab3cf]',
+  emerald: 'text-[#5eb58a]',
 };
 
 export function StatCard({
@@ -33,44 +26,36 @@ export function StatCard({
   subtitle,
   icon: Icon,
   accent = 'blue',
-  isDemo = true,
+  isDemo = false,
 }: StatCardProps) {
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 transition hover:border-slate-700/90">
-      <div
-        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${ACCENT_GLOW_CLASSES[accent]} opacity-70`}
-      />
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <p className="truncate text-xs font-medium uppercase tracking-wider text-slate-400">
-              {label}
-            </p>
-            {isDemo ? (
-              <span className="rounded border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.2 font-mono text-[9px] uppercase tracking-wider text-violet-300">
-                Demo
-              </span>
-            ) : null}
-          </div>
-          <div className="flex items-baseline gap-1.5 pt-1">
-            <span className="font-mono text-2xl font-semibold tracking-tight text-white tabular-nums">
-              {value}
+    <article className="rounded-lg border border-[#222630] bg-[#12141a] px-4 py-3.5 transition-colors hover:border-[#2e3442]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="truncate text-xs font-medium text-[#8d95a5]">{label}</p>
+          {isDemo ? (
+            <span className="rounded border border-[#3a3656] bg-[#1b1929] px-1.5 py-0.2 font-mono text-[9px] text-[#b4abdc]">
+              Demo
             </span>
-            {unit ? (
-              <span className="font-mono text-xs text-slate-400">{unit}</span>
-            ) : null}
-          </div>
+          ) : null}
         </div>
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${ACCENT_ICON_CLASSES[accent]}`}
-        >
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </div>
+        <Icon
+          className={`h-3.5 w-3.5 shrink-0 ${ACCENT_ICON_COLOR[accent]}`}
+          aria-hidden="true"
+        />
       </div>
+
+      <div className="mt-2 flex items-baseline gap-1.5">
+        <span className="font-mono text-2xl font-semibold tracking-tight text-[#f2f4f8] tabular-nums">
+          {value}
+        </span>
+        {unit ? (
+          <span className="font-mono text-xs text-[#7c8496]">{unit}</span>
+        ) : null}
+      </div>
+
       {subtitle ? (
-        <p className="relative mt-3 truncate text-xs text-slate-400">
-          {subtitle}
-        </p>
+        <p className="mt-1.5 truncate text-[11px] text-[#757d8f]">{subtitle}</p>
       ) : null}
     </article>
   );

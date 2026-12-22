@@ -77,17 +77,17 @@ export function ExoplanetExplorerPage() {
     return [
       {
         name: 'TESS',
-        color: '#38bdf8',
+        color: '#6c98eb',
         data: withCoords.filter((t) => t.mission === 'TESS'),
       },
       {
         name: 'Kepler',
-        color: '#8b5cf6',
+        color: '#d99b43',
         data: withCoords.filter((t) => t.mission === 'Kepler'),
       },
       {
         name: 'K2 / Other',
-        color: '#34d399',
+        color: '#52b788',
         data: withCoords.filter(
           (t) => t.mission !== 'TESS' && t.mission !== 'Kepler'
         ),
@@ -122,7 +122,7 @@ export function ExoplanetExplorerPage() {
         sortValue: (r) => r.planet_name,
         render: (r) => (
           <div>
-            <p className="font-mono font-medium text-blue-300">
+            <p className="font-mono font-medium text-[#8eb4f5]">
               {r.planet_name}
             </p>
             <p className="text-[11px] text-slate-400">
@@ -228,9 +228,9 @@ export function ExoplanetExplorerPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Live NASA Exoplanet Archive (pscomppars)"
+        eyebrow="NASA Exoplanet Archive"
         title="Exoplanet Explorer"
-        description="Search and inspect confirmed transiting exoplanets directly from the NASA Exoplanet Archive TAP API across TESS, Kepler, and K2."
+        description="Browse and query confirmed transiting exoplanets from the pscomppars composite table."
         showDemoBadge={false}
         actions={
           <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export function ExoplanetExplorerPage() {
               type="button"
               onClick={() => void loadTargets()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2b303c] bg-[#161920] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-[#1e222c] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -292,10 +292,10 @@ export function ExoplanetExplorerPage() {
       </section>
 
       {/* NASA Query & Mission Filters */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <section className="flex flex-col gap-3 rounded-lg border border-[#222630] bg-[#12141a] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-            <Filter className="h-3.5 w-3.5 text-blue-400" />
+            <Filter className="h-3.5 w-3.5 text-[#6c98eb]" />
             Mission:
           </span>
           {(['All', 'TESS', 'Kepler', 'K2'] as const).map((mission) => (
@@ -305,8 +305,8 @@ export function ExoplanetExplorerPage() {
               onClick={() => setMissionFilter(mission)}
               className={`rounded-lg border px-3 py-1 text-xs transition ${
                 missionFilter === mission
-                  ? 'border-blue-500/45 bg-blue-500/15 text-blue-200'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  ? 'border-[#3a5788] bg-[#1a2942] text-blue-200'
+                  : 'border-[#242934] bg-[#161920]/70 text-slate-400 hover:border-[#2b303c] hover:text-slate-200'
               }`}
             >
               {mission}
@@ -331,7 +331,7 @@ export function ExoplanetExplorerPage() {
           <button
             type="submit"
             disabled={loading}
-            className="shrink-0 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3.5 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+            className="shrink-0 rounded-md border border-[#324b75] bg-[#1a2942] px-3.5 py-2 text-xs font-medium text-blue-100 transition hover:bg-[#223657] disabled:opacity-50"
           >
             Search
           </button>
@@ -361,13 +361,13 @@ export function ExoplanetExplorerPage() {
           </ChartCard>
         </div>
 
-        <aside className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 xl:col-span-4">
+        <aside className="flex flex-col justify-between rounded-lg border border-[#222630] bg-[#12141a] p-5 xl:col-span-4">
           {selectedRecord ? (
             <>
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-2 border-b border-slate-800/70 pb-3">
+                <div className="flex items-start justify-between gap-2 border-b border-[#1f232c] pb-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6c98eb]">
                       Selected Target Dossier
                     </p>
                     <h2 className="mt-0.5 font-mono text-lg font-semibold text-white">
@@ -398,7 +398,7 @@ export function ExoplanetExplorerPage() {
                 </div>
 
                 <dl className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                  <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                     <dt className="text-slate-400">Orbital Period</dt>
                     <dd className="mt-1 font-mono text-sm font-medium text-white tabular-nums">
                       {selectedRecord.orbital_period_days !== null
@@ -406,7 +406,7 @@ export function ExoplanetExplorerPage() {
                         : '—'}
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                  <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                     <dt className="text-slate-400">Transit Duration</dt>
                     <dd className="mt-1 font-mono text-sm font-medium text-white tabular-nums">
                       {selectedRecord.transit_duration_hrs !== null
@@ -414,7 +414,7 @@ export function ExoplanetExplorerPage() {
                         : '—'}
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                  <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                     <dt className="text-slate-400">Transit Depth</dt>
                     <dd className="mt-1 font-mono text-sm font-medium text-white tabular-nums">
                       {selectedRecord.transit_depth_ppm !== null
@@ -422,7 +422,7 @@ export function ExoplanetExplorerPage() {
                         : '—'}
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                  <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                     <dt className="text-slate-400">Host Teff</dt>
                     <dd className="mt-1 font-mono text-sm font-medium text-white tabular-nums">
                       {selectedRecord.stellar_teff_k !== null
@@ -433,12 +433,12 @@ export function ExoplanetExplorerPage() {
                 </dl>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-800/70 pt-4">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-[#1f232c] pt-4">
                 <Link
                   to={`/light-curve?target=${encodeURIComponent(
                     selectedRecord.tic_id || selectedRecord.host_star
                   )}`}
-                  className="flex-1 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-2 text-center text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
+                  className="flex-1 rounded-md border border-[#324b75] bg-[#1a2942] px-3 py-2 text-center text-xs font-medium text-blue-100 transition hover:bg-[#223657]"
                 >
                   Light Curve
                 </Link>
@@ -446,7 +446,7 @@ export function ExoplanetExplorerPage() {
                   to={`/transit-detection?target=${encodeURIComponent(
                     selectedRecord.tic_id || selectedRecord.host_star
                   )}&catalog=${encodeURIComponent(selectedRecord.host_star)}`}
-                  className="flex-1 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3 py-2 text-center text-xs font-medium text-violet-100 transition hover:bg-violet-500/25"
+                  className="flex-1 rounded-md border border-[#403a61] bg-[#211e33] px-3 py-2 text-center text-xs font-medium text-violet-100 transition hover:bg-[#2b2742]"
                 >
                   Run BLS Search
                 </Link>

@@ -28,10 +28,10 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TONE_STYLES: Record<ToastTone, string> = {
-  success: 'border-emerald-500/40 bg-[#071612]/95 text-emerald-100',
-  error: 'border-rose-500/40 bg-[#1a0910]/95 text-rose-100',
-  warning: 'border-amber-500/40 bg-[#1a1306]/95 text-amber-100',
-  info: 'border-blue-500/40 bg-[#081226]/95 text-blue-100',
+  success: 'border-[#274d3b] bg-[#101c16] text-[#d5f0e2]',
+  error: 'border-[#542a2e] bg-[#1c1012] text-[#f2d0d3]',
+  warning: 'border-[#524020] bg-[#1c170e] text-[#f0dec0]',
+  info: 'border-[#2c3f61] bg-[#111722] text-[#d6e4fa]',
 };
 
 const TONE_ICONS: Record<ToastTone, typeof CheckCircle2> = {
@@ -42,10 +42,10 @@ const TONE_ICONS: Record<ToastTone, typeof CheckCircle2> = {
 };
 
 const TONE_ICON_COLOR: Record<ToastTone, string> = {
-  success: 'text-emerald-400',
-  error: 'text-rose-400',
-  warning: 'text-amber-400',
-  info: 'text-blue-400',
+  success: 'text-[#52b788]',
+  error: 'text-[#d96c6c]',
+  warning: 'text-[#d99b43]',
+  info: 'text-[#6c98eb]',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-label="Notifications"
-        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
+        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
       >
         {toasts.map((toast) => {
           const Icon = TONE_ICONS[toast.tone];
@@ -82,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-xl ${TONE_STYLES[toast.tone]}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border px-3.5 py-3 shadow-xl ${TONE_STYLES[toast.tone]}`}
             >
               <Icon
                 className={`mt-0.5 h-4 w-4 shrink-0 ${TONE_ICON_COLOR[toast.tone]}`}
@@ -100,7 +100,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded-md p-0.5 opacity-70 transition hover:opacity-100"
+                className="rounded p-0.5 opacity-65 transition hover:opacity-100"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

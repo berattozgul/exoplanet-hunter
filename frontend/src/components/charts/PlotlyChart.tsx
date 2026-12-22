@@ -16,18 +16,18 @@ interface PlotlyChartProps {
 
 const DARK_BASE_LAYOUT: PlotlyLayout = {
   paper_bgcolor: 'rgba(0,0,0,0)',
-  plot_bgcolor: 'rgba(5,9,20,0.65)',
+  plot_bgcolor: '#0e1015',
   font: {
-    family: 'Inter, system-ui, sans-serif',
-    color: '#cbd5e1',
+    family: 'IBM Plex Sans, system-ui, sans-serif',
+    color: '#a5adb9',
     size: 11,
   },
-  margin: { t: 24, r: 22, b: 48, l: 64 },
+  margin: { t: 22, r: 20, b: 46, l: 62 },
   hovermode: 'closest',
   hoverlabel: {
-    bgcolor: '#070c1a',
-    bordercolor: '#334155',
-    font: { family: 'JetBrains Mono, monospace', size: 11, color: '#e2e8f0' },
+    bgcolor: '#14171f',
+    bordercolor: '#2e3442',
+    font: { family: 'IBM Plex Mono, monospace', size: 11, color: '#e6e8ec' },
   },
   legend: {
     orientation: 'h',
@@ -35,7 +35,7 @@ const DARK_BASE_LAYOUT: PlotlyLayout = {
     y: 1.02,
     xanchor: 'left',
     x: 0,
-    font: { size: 11, color: '#cbd5e1' },
+    font: { size: 11, color: '#a5adb9' },
     bgcolor: 'rgba(0,0,0,0)',
   },
 };
@@ -47,7 +47,7 @@ const DEFAULT_CONFIG: PlotlyConfig = {
   modeBarButtonsToRemove: ['lasso2d', 'autoScale2d'],
   toImageButtonOptions: {
     format: 'png',
-    filename: 'exoplanet_hunter_light_curve',
+    filename: 'exoplanet_hunter_figure',
     scale: 2,
   },
 };

@@ -20,7 +20,7 @@ interface ChartCardProps {
 export function ChartCard({
   title,
   subtitle,
-  isDemo = true,
+  isDemo = false,
   demoLabel = 'Demonstration Data',
   controls,
   footer,
@@ -31,25 +31,25 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <section className="flex flex-col rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 shadow-lg shadow-black/20">
-      <div className="flex flex-col gap-3 border-b border-slate-800/70 pb-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
+    <section className="flex flex-col rounded-lg border border-[#222630] bg-[#12141a] p-4 sm:p-5">
+      <div className="flex flex-col gap-3 border-b border-[#1f232c] pb-3.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-semibold tracking-tight text-white">
+            <h2 className="text-[14px] font-semibold tracking-tight text-[#f0f2f6]">
               {title}
             </h2>
             {isDemo ? <DemoBadge label={demoLabel} /> : null}
           </div>
           {subtitle ? (
-            <p className="text-xs leading-relaxed text-slate-400">{subtitle}</p>
+            <p className="text-xs leading-relaxed text-[#848c9c]">{subtitle}</p>
           ) : null}
         </div>
         {controls ? (
-          <div className="flex flex-wrap items-center gap-2">{controls}</div>
+          <div className="flex flex-wrap items-center gap-1.5">{controls}</div>
         ) : null}
       </div>
 
-      <div className="mt-4 flex-1" style={{ minHeight }}>
+      <div className="mt-3.5 flex-1" style={{ minHeight }}>
         {loading ? (
           <SkeletonChart height={minHeight} />
         ) : error ? (
@@ -60,7 +60,7 @@ export function ChartCard({
       </div>
 
       {footer ? (
-        <div className="mt-4 border-t border-slate-800/60 pt-3 text-[11px] text-slate-400">
+        <div className="mt-3 border-t border-[#1d212a] pt-2.5 text-[11px] text-[#757d8f]">
           {footer}
         </div>
       ) : null}

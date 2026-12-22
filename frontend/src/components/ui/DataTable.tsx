@@ -45,7 +45,7 @@ export function DataTable<T>({
   searchPlaceholder = 'Filter records...',
   searchFilter,
   pageSize = 8,
-  isDemo = true,
+  isDemo = false,
   loading = false,
   error = null,
   onRetry,
@@ -110,18 +110,20 @@ export function DataTable<T>({
   };
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 shadow-lg shadow-black/20">
+    <section className="overflow-hidden rounded-lg border border-[#222630] bg-[#12141a]">
       {title || searchable || toolbarExtras ? (
-        <div className="flex flex-col gap-3 border-b border-slate-800/70 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#1f232c] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-0.5">
             {title ? (
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-semibold text-white">{title}</h2>
+                <h2 className="text-[14px] font-semibold text-[#f0f2f6]">
+                  {title}
+                </h2>
                 {isDemo ? <DemoBadge /> : null}
               </div>
             ) : null}
             {subtitle ? (
-              <p className="text-xs text-slate-400">{subtitle}</p>
+              <p className="text-xs text-[#848c9c]">{subtitle}</p>
             ) : null}
           </div>
 
@@ -143,7 +145,7 @@ export function DataTable<T>({
       {loading ? (
         <SkeletonTable rows={Math.min(pageSize, 6)} />
       ) : error ? (
-        <div className="p-5">
+        <div className="p-4">
           <ErrorState message={error} onRetry={onRetry} compact />
         </div>
       ) : (
@@ -151,7 +153,7 @@ export function DataTable<T>({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800/80 bg-slate-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-[#1f232c] bg-[#0e1015] text-[11px] font-medium text-[#7c8496]">
                   {columns.map((col) => {
                     const alignClass =
                       col.align === 'right'
@@ -163,25 +165,25 @@ export function DataTable<T>({
                     return (
                       <th
                         key={col.key}
-                        className={`whitespace-nowrap px-4 py-3 ${alignClass} ${col.className ?? ''}`}
+                        className={`whitespace-nowrap px-4 py-2.5 ${alignClass} ${col.className ?? ''}`}
                       >
                         {col.sortable && col.sortValue ? (
                           <button
                             type="button"
                             onClick={() => handleSort(col.key)}
-                            className={`inline-flex items-center gap-1 transition hover:text-slate-200 ${
+                            className={`inline-flex items-center gap-1 transition hover:text-[#d8dde6] ${
                               col.align === 'right' ? 'flex-row-reverse' : ''
                             }`}
                           >
                             <span>{col.header}</span>
                             {isSorted ? (
                               sortDir === 'asc' ? (
-                                <ArrowUp className="h-3 w-3 text-blue-400" />
+                                <ArrowUp className="h-3 w-3 text-[#6c98eb]" />
                               ) : (
-                                <ArrowDown className="h-3 w-3 text-blue-400" />
+                                <ArrowDown className="h-3 w-3 text-[#6c98eb]" />
                               )
                             ) : (
-                              <ArrowUpDown className="h-3 w-3 text-slate-600" />
+                              <ArrowUpDown className="h-3 w-3 text-[#4d5464]" />
                             )}
                           </button>
                         ) : (
@@ -192,15 +194,15 @@ export function DataTable<T>({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#1b1f28]">
                 {paginatedData.length === 0 ? (
                   <tr>
                     <td
                       colSpan={columns.length}
-                      className="px-4 py-12 text-center text-slate-400"
+                      className="px-4 py-10 text-center text-[#7c8496]"
                     >
                       <Database
-                        className="mx-auto mb-2 h-5 w-5 text-slate-600"
+                        className="mx-auto mb-2 h-4 w-4 text-[#545c6e]"
                         aria-hidden="true"
                       />
                       {emptyMessage}
@@ -214,12 +216,12 @@ export function DataTable<T>({
                       <tr
                         key={key}
                         onClick={onRowClick ? () => onRowClick(row) : undefined}
-                        className={`transition ${
+                        className={`transition-colors ${
                           onRowClick ? 'cursor-pointer' : ''
                         } ${
                           isSelected
-                            ? 'bg-blue-500/12'
-                            : 'hover:bg-slate-800/35'
+                            ? 'bg-[#1a2233]'
+                            : 'hover:bg-[#171a22]'
                         }`}
                       >
                         {columns.map((col) => {
@@ -232,7 +234,7 @@ export function DataTable<T>({
                           return (
                             <td
                               key={col.key}
-                              className={`whitespace-nowrap px-4 py-3 text-slate-200 ${alignClass} ${col.className ?? ''}`}
+                              className={`whitespace-nowrap px-4 py-2.5 text-[#d4d8e1] ${alignClass} ${col.className ?? ''}`}
                             >
                               {col.render(row)}
                             </td>
@@ -246,28 +248,28 @@ export function DataTable<T>({
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 bg-slate-950/35 px-5 py-3 text-xs text-slate-400">
-            <span className="font-mono tabular-nums">
-              Showing {paginatedData.length} of {sortedData.length} records
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1f232c] bg-[#0e1015]/70 px-4 py-2.5 text-xs text-[#7c8496]">
+            <span className="font-mono text-[11px] tabular-nums">
+              {paginatedData.length} / {sortedData.length} rows
             </span>
             {totalPages > 1 ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 transition hover:border-slate-700 hover:text-white disabled:opacity-40"
+                  className="rounded border border-[#262b36] bg-[#151820] px-2 py-1 text-[11px] text-[#c8cdd7] transition hover:border-[#373e4e] hover:text-white disabled:opacity-40"
                 >
-                  Previous
+                  Prev
                 </button>
-                <span className="font-mono text-[11px] text-slate-300 tabular-nums">
+                <span className="px-1 font-mono text-[11px] text-[#a5adb9] tabular-nums">
                   {safePage} / {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 transition hover:border-slate-700 hover:text-white disabled:opacity-40"
+                  className="rounded border border-[#262b36] bg-[#151820] px-2 py-1 text-[11px] text-[#c8cdd7] transition hover:border-[#373e4e] hover:text-white disabled:opacity-40"
                 >
                   Next
                 </button>

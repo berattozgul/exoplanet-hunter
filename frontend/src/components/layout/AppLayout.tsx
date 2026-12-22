@@ -17,7 +17,7 @@ export function AppLayout() {
       : 'API Offline';
 
   return (
-    <div className="cosmos-backdrop flex min-h-screen w-full text-slate-100">
+    <div className="observatory-canvas flex min-h-screen w-full text-[#e6e8ec]">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
@@ -35,7 +35,7 @@ export function AppLayout() {
           onRefreshApi={() => void refresh()}
         />
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <Outlet />
         </main>
       </div>

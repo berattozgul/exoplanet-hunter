@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { NAV_ITEMS, NAV_SECTIONS } from './navigation';
 
@@ -11,6 +11,37 @@ interface SidebarProps {
   apiLoading: boolean;
 }
 
+/** Minimal geometric exoplanet-transit emblem (star disc + transiting silhouette) */
+function TransitMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5 text-[#e6e8ec]"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeOpacity="0.85"
+      />
+      <line
+        x1="2"
+        y1="14.5"
+        x2="22"
+        y2="9.5"
+        stroke="#6c98eb"
+        strokeWidth="1.2"
+        strokeOpacity="0.7"
+      />
+      <circle cx="14.5" cy="11.4" r="2.3" fill="#0c0d10" stroke="#d99b43" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 export function Sidebar({
   collapsed,
   onToggleCollapse,
@@ -20,19 +51,22 @@ export function Sidebar({
   apiLoading,
 }: SidebarProps) {
   const renderNavLinks = (isCollapsed: boolean, onItemClick?: () => void) => (
-    <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Main navigation">
+    <nav
+      className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4"
+      aria-label="Main navigation"
+    >
       {NAV_SECTIONS.map((section) => {
         const items = NAV_ITEMS.filter((item) => item.section === section);
         return (
-          <div key={section} className="space-y-1.5">
+          <div key={section} className="space-y-1">
             {!isCollapsed ? (
-              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+              <p className="px-2.5 pb-1 text-[11px] font-medium text-[#666e80]">
                 {section}
               </p>
             ) : (
-              <div className="mx-auto my-2 h-px w-6 bg-slate-800" />
+              <div className="mx-auto my-2 h-px w-6 bg-[#222630]" />
             )}
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -43,22 +77,22 @@ export function Sidebar({
                       onClick={onItemClick}
                       title={isCollapsed ? item.label : undefined}
                       className={({ isActive }) =>
-                        `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                        `group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors ${
                           isCollapsed ? 'justify-center px-2' : ''
                         } ${
                           isActive
-                            ? 'border border-blue-500/30 bg-gradient-to-r from-blue-500/18 via-indigo-500/12 to-violet-500/10 text-white shadow-sm shadow-blue-950/40'
-                            : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                            ? 'bg-[#1b202b] text-[#f4f6fa]'
+                            : 'text-[#8d95a5] hover:bg-[#151820] hover:text-[#d8dde6]'
                         }`
                       }
                     >
                       {({ isActive }) => (
                         <>
                           <Icon
-                            className={`h-4 w-4 shrink-0 transition ${
+                            className={`h-4 w-4 shrink-0 transition-colors ${
                               isActive
-                                ? 'text-blue-400'
-                                : 'text-slate-500 group-hover:text-slate-300'
+                                ? 'text-[#6c98eb]'
+                                : 'text-[#636b7c] group-hover:text-[#9ca4b4]'
                             }`}
                             aria-hidden="true"
                           />
@@ -79,22 +113,22 @@ export function Sidebar({
   );
 
   const renderBrand = (isCollapsed: boolean) => (
-    <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-4">
+    <div className="flex h-14 items-center justify-between border-b border-[#1f232c] px-3.5">
       <NavLink
         to="/"
         onClick={onCloseMobile}
-        className="flex min-w-0 items-center gap-3"
+        className="flex min-w-0 items-center gap-2.5"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-500/35 bg-gradient-to-br from-blue-500/25 via-indigo-500/20 to-violet-600/25 shadow-inner shadow-blue-400/10">
-          <Sparkles className="h-4 w-4 text-blue-300" aria-hidden="true" />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#272c38] bg-[#14171f]">
+          <TransitMark />
         </div>
         {!isCollapsed ? (
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight text-white">
+            <p className="truncate text-[13px] font-semibold tracking-tight text-[#f2f4f8]">
               Exoplanet Hunter
             </p>
-            <p className="truncate font-mono text-[10px] uppercase tracking-wider text-slate-400">
-              Photometry Lab
+            <p className="truncate font-mono text-[10px] text-[#757d8f]">
+              Kepler · TESS · MAST
             </p>
           </div>
         ) : null}
@@ -103,49 +137,45 @@ export function Sidebar({
   );
 
   const renderFooter = (isCollapsed: boolean) => (
-    <div className="border-t border-slate-800/80 p-3">
+    <div className="border-t border-[#1f232c] p-3">
       {!isCollapsed ? (
-        <div className="rounded-xl border border-slate-800/80 bg-[#050914] px-3 py-2.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-slate-400">
-              FastAPI Core
+        <div className="flex items-center justify-between rounded-md bg-[#12141a] px-2.5 py-2 text-[11px]">
+          <span className="text-[#848c9c]">Backend</span>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                apiLoading
+                  ? 'animate-pulse bg-[#d99b43]'
+                  : apiOnline
+                    ? 'bg-[#52b788]'
+                    : 'bg-[#d96c6c]'
+              }`}
+            />
+            <span
+              className={
+                apiLoading
+                  ? 'text-[#e0b467]'
+                  : apiOnline
+                    ? 'text-[#82cfa5]'
+                    : 'text-[#e28b92]'
+              }
+            >
+              {apiLoading ? 'Syncing' : apiOnline ? 'Connected' : 'Offline'}
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px]">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  apiLoading
-                    ? 'animate-pulse bg-amber-400'
-                    : apiOnline
-                      ? 'bg-emerald-400'
-                      : 'bg-rose-400'
-                }`}
-              />
-              <span
-                className={
-                  apiLoading
-                    ? 'text-amber-300'
-                    : apiOnline
-                      ? 'text-emerald-300'
-                      : 'text-rose-300'
-                }
-              >
-                {apiLoading ? 'SYNC' : apiOnline ? 'LIVE' : 'OFFLINE'}
-              </span>
-            </span>
-          </div>
-          <p className="mt-1 font-mono text-[10px] text-slate-500">
-            NASA Live · File Storage
-          </p>
+          </span>
         </div>
       ) : (
-        <div className="flex justify-center py-1" title={apiOnline ? 'FastAPI Online' : 'FastAPI Offline'}>
+        <div
+          className="flex justify-center py-1"
+          title={apiOnline ? 'FastAPI Connected' : 'FastAPI Offline'}
+        >
           <span
-            className={`h-2.5 w-2.5 rounded-full ${
+            className={`h-2 w-2 rounded-full ${
               apiLoading
-                ? 'animate-pulse bg-amber-400'
+                ? 'animate-pulse bg-[#d99b43]'
                 : apiOnline
-                  ? 'bg-emerald-400'
-                  : 'bg-rose-400'
+                  ? 'bg-[#52b788]'
+                  : 'bg-[#d96c6c]'
             }`}
           />
         </div>
@@ -155,10 +185,9 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside
-        className={`relative hidden shrink-0 flex-col border-r border-slate-800/80 bg-[#060a16]/95 backdrop-blur-xl transition-all duration-200 lg:flex ${
-          collapsed ? 'w-[76px]' : 'w-64'
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[#1f232c] bg-[#0f1116] transition-all duration-200 lg:flex ${
+          collapsed ? 'w-[64px]' : 'w-60'
         }`}
       >
         {renderBrand(collapsed)}
@@ -169,7 +198,7 @@ export function Sidebar({
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3 top-20 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-slate-700 bg-[#0b1224] text-slate-300 shadow-md transition hover:border-blue-500/50 hover:text-white"
+          className="absolute -right-3 top-16 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-[#2a2f3b] bg-[#151820] text-[#9ca4b4] transition hover:border-[#3c4354] hover:text-white"
         >
           {collapsed ? (
             <ChevronRight className="h-3.5 w-3.5" />
@@ -179,7 +208,6 @@ export function Sidebar({
         </button>
       </aside>
 
-      {/* Mobile Drawer Overlay */}
       {mobileOpen ? (
         <div
           className="fixed inset-0 z-40 flex lg:hidden"
@@ -188,17 +216,17 @@ export function Sidebar({
           aria-label="Mobile navigation"
         >
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/65"
             onClick={onCloseMobile}
           />
-          <aside className="relative z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-800 bg-[#060a16] shadow-2xl">
+          <aside className="relative z-50 flex w-64 max-w-[85vw] flex-col border-r border-[#222630] bg-[#0f1116] shadow-2xl">
             <div className="relative">
               {renderBrand(false)}
               <button
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="absolute right-3 top-3.5 rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                className="absolute right-2.5 top-2.5 rounded-md p-2 text-[#8d95a5] transition hover:bg-[#1a1e28] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

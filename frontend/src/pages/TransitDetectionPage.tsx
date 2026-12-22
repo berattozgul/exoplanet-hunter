@@ -245,7 +245,7 @@ export function TransitDetectionPage() {
         name: 'BLS Periodogram (SDE)',
         x: response.periodogram.map((p) => p.period_days),
         y: response.periodogram.map((p) => p.sde),
-        line: { color: '#60a5fa', width: 1.6 },
+        line: { color: '#6c98eb', width: 1.6 },
         hovertemplate:
           'Period: %{x:.4f} d<br>SDE: %{y:.2f}<extra>Astropy BLS</extra>',
       },
@@ -257,9 +257,9 @@ export function TransitDetectionPage() {
         y: [response.vetting.sde],
         marker: {
           size: 10,
-          color: '#a78bfa',
+          color: '#d99b43',
           symbol: 'diamond',
-          line: { color: '#ffffff', width: 1 },
+          line: { color: '#0e1015', width: 1 },
         },
         hovertemplate:
           '<b>Detected Peak</b><br>P = %{x:.5f} d<br>SDE = %{y:.2f}<extra></extra>',
@@ -276,7 +276,7 @@ export function TransitDetectionPage() {
         x1: 1,
         y0: sdeThreshold,
         y1: sdeThreshold,
-        line: { color: '#f59e0b', width: 1.3, dash: 'dash' },
+        line: { color: '#d99b43', width: 1.3, dash: 'dash' },
       },
     ];
     const annotations: Array<Record<string, unknown>> = [
@@ -306,7 +306,7 @@ export function TransitDetectionPage() {
         x1: catP,
         y0: 0,
         y1: 1,
-        line: { color: '#34d399', width: 1.5, dash: 'dot' },
+        line: { color: '#52b788', width: 1.5, dash: 'dot' },
       });
       annotations.push({
         yref: 'paper',
@@ -343,7 +343,7 @@ export function TransitDetectionPage() {
         name: 'Folded Cadences',
         x: response.phase_folded.map((p) => p.phase),
         y: response.phase_folded.map((p) => p.flux),
-        marker: { size: 4, color: '#38bdf8', opacity: 0.45 },
+        marker: { size: 4, color: '#6c98eb', opacity: 0.42 },
         hovertemplate: 'Phase: %{x:.4f}<br>Flux: %{y:.6f}<extra>Cadence</extra>',
       },
       {
@@ -362,7 +362,7 @@ export function TransitDetectionPage() {
         name: 'Astropy BLS Box Model',
         x: response.phase_folded.map((p) => p.phase),
         y: response.phase_folded.map((p) => p.model_flux),
-        line: { color: '#a78bfa', width: 2.4 },
+        line: { color: '#d99b43', width: 2.2 },
         hovertemplate:
           'Phase: %{x:.4f}<br>BLS Model: %{y:.6f}<extra>BLS Box Fit</extra>',
       },
@@ -406,7 +406,7 @@ export function TransitDetectionPage() {
         name: 'Detrended Light Curve',
         x: pts.map((p) => p.time),
         y: pts.map((p) => p.flux),
-        line: { color: '#38bdf8', width: 1.2 },
+        line: { color: '#6c98eb', width: 1.2 },
         opacity: 0.85,
         hovertemplate: 'Time: %{x:.4f}<br>Flux: %{y:.6f}<extra>Flux</extra>',
       },
@@ -416,7 +416,7 @@ export function TransitDetectionPage() {
         name: 'Periodic BLS Model',
         x: pts.map((p) => p.time),
         y: pts.map((p) => p.model_flux),
-        line: { color: '#a78bfa', width: 1.8 },
+        line: { color: '#d99b43', width: 1.8 },
         hovertemplate: 'Time: %{x:.4f}<br>Model: %{y:.6f}<extra>BLS Model</extra>',
       },
       {
@@ -425,7 +425,7 @@ export function TransitDetectionPage() {
         name: 'In-Transit Cadences',
         x: inTr.map((p) => p.time),
         y: inTr.map((p) => p.flux),
-        marker: { size: 5, color: '#34d399' },
+        marker: { size: 5, color: '#52b788' },
         hovertemplate:
           '<b>In-Transit</b><br>Time: %{x:.4f}<br>Flux: %{y:.6f}<extra></extra>',
       },
@@ -439,8 +439,8 @@ export function TransitDetectionPage() {
         gridcolor: 'rgba(148,163,184,0.1)',
         rangeslider: {
           visible: true,
-          bgcolor: '#050914',
-          bordercolor: '#1e293b',
+          bgcolor: '#0c0d10',
+          bordercolor: '#222630',
           thickness: 0.09,
         },
       },
@@ -468,7 +468,7 @@ export function TransitDetectionPage() {
         sortable: true,
         sortValue: (r) => r.period_days,
         render: (r) => (
-          <span className="font-mono font-medium text-blue-300 tabular-nums">
+          <span className="font-mono font-medium text-[#8eb4f5] tabular-nums">
             {r.period_days.toFixed(5)}
           </span>
         ),
@@ -480,7 +480,7 @@ export function TransitDetectionPage() {
         sortable: true,
         sortValue: (r) => r.sde,
         render: (r) => (
-          <span className="font-mono text-violet-300 tabular-nums">
+          <span className="font-mono text-[#b4abdc] tabular-nums">
             {r.sde.toFixed(2)}
           </span>
         ),
@@ -539,7 +539,7 @@ export function TransitDetectionPage() {
         sortable: true,
         sortValue: (r) => r.epoch_time,
         render: (r) => (
-          <span className="font-mono text-blue-300 tabular-nums">
+          <span className="font-mono text-[#8eb4f5] tabular-nums">
             {r.epoch_time.toFixed(4)}
           </span>
         ),
@@ -596,9 +596,9 @@ export function TransitDetectionPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Phase 5 · Astropy Box Least Squares (BLS) · NASA Cross-Match"
-        title="Transit Detection Engine"
-        description="Search real NASA Kepler & TESS light curves for periodic exoplanet transits using Astropy BoxLeastSquares, inspect phase-folded dips, and benchmark detections against the NASA Exoplanet Archive."
+        eyebrow="Periodicity"
+        title="Transit Detection"
+        description="Run Astropy Box Least Squares (BLS) periodograms on cleaned light curves, inspect phase-folded dips, and cross-match against the NASA Exoplanet Archive."
         showDemoBadge={false}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -613,11 +613,11 @@ export function TransitDetectionPage() {
               type="button"
               onClick={() => void handleSaveTransit()}
               disabled={loading || savingHistory || !response}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#324b75] bg-[#1a2942] px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-[#223657] disabled:opacity-50"
             >
               {savedNotice ? (
                 <>
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#78c99e]" />
                   Saved
                 </>
               ) : (
@@ -631,7 +631,7 @@ export function TransitDetectionPage() {
               type="button"
               onClick={() => void runDetection()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2b303c] bg-[#161920] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#1e222c] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -643,7 +643,7 @@ export function TransitDetectionPage() {
       />
 
       {/* Target, Observation & BLS Grid Controls */}
-      <section className="space-y-4 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
+      <section className="space-y-4 rounded-lg border border-[#222630] bg-[#12141a] p-5">
         <div className="grid gap-4 lg:grid-cols-12">
           <form
             onSubmit={handleSubmitTarget}
@@ -666,7 +666,7 @@ export function TransitDetectionPage() {
             <button
               type="submit"
               disabled={loading}
-              className="rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+              className="rounded-md border border-[#324b75] bg-[#1a2942] px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-[#223657] disabled:opacity-50"
             >
               Run BLS
             </button>
@@ -688,7 +688,7 @@ export function TransitDetectionPage() {
                   e.target.value === '' ? undefined : Number(e.target.value)
                 )
               }
-              className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3.5 py-2 text-sm text-slate-100 focus:border-blue-500/60 focus:outline-none disabled:opacity-50"
+              className="w-full rounded-md border border-[#242934] bg-[#0e1015] px-3.5 py-2 text-sm text-slate-100 focus:border-blue-500/60 focus:outline-none disabled:opacity-50"
             >
               <option value="">Auto (Full Science Quarter / Sector)</option>
               {(response?.available_observations ?? []).map((obs) => (
@@ -701,7 +701,7 @@ export function TransitDetectionPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#1f232c] pt-3">
           <span className="text-[11px] font-medium text-slate-400">
             Verified Kepler & TESS Targets:
           </span>
@@ -712,8 +712,8 @@ export function TransitDetectionPage() {
               onClick={() => handleSelectPreset(preset)}
               className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
                 activeTarget.toUpperCase() === preset.query.toUpperCase()
-                  ? 'border-blue-500/45 bg-blue-500/15 text-blue-200'
-                  : 'border-slate-800 bg-[#050914] text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  ? 'border-[#3a5788] bg-[#1a2942] text-blue-200'
+                  : 'border-[#242934] bg-[#0e1015] text-slate-400 hover:border-[#2b303c] hover:text-slate-200'
               }`}
             >
               {preset.label}
@@ -721,13 +721,13 @@ export function TransitDetectionPage() {
           ))}
         </div>
 
-        <div className="grid gap-4 border-t border-slate-800/70 pt-4 md:grid-cols-3">
+        <div className="grid gap-4 border-t border-[#1f232c] pt-4 md:grid-cols-3">
           <div>
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="bls-min-p" className="text-slate-300">
                 Min Search Period
               </label>
-              <span className="font-mono text-blue-300 tabular-nums">
+              <span className="font-mono text-[#8eb4f5] tabular-nums">
                 {minPeriod.toFixed(1)} d
               </span>
             </div>
@@ -739,7 +739,7 @@ export function TransitDetectionPage() {
               step={0.5}
               value={minPeriod}
               onChange={(e) => setMinPeriod(Number(e.target.value))}
-              className="mt-2 w-full accent-blue-500"
+              className="mt-2 w-full accent-[#6c98eb]"
             />
           </div>
 
@@ -748,7 +748,7 @@ export function TransitDetectionPage() {
               <label htmlFor="bls-max-p" className="text-slate-300">
                 Max Search Period
               </label>
-              <span className="font-mono text-blue-300 tabular-nums">
+              <span className="font-mono text-[#8eb4f5] tabular-nums">
                 {maxPeriod.toFixed(1)} d
               </span>
             </div>
@@ -760,7 +760,7 @@ export function TransitDetectionPage() {
               step={1.0}
               value={maxPeriod}
               onChange={(e) => setMaxPeriod(Number(e.target.value))}
-              className="mt-2 w-full accent-blue-500"
+              className="mt-2 w-full accent-[#6c98eb]"
             />
           </div>
 
@@ -769,7 +769,7 @@ export function TransitDetectionPage() {
               <label htmlFor="bls-sde-th" className="text-slate-300">
                 SDE Detection Threshold
               </label>
-              <span className="font-mono text-violet-300 tabular-nums">
+              <span className="font-mono text-[#b4abdc] tabular-nums">
                 {sdeThreshold.toFixed(1)}
               </span>
             </div>
@@ -781,7 +781,7 @@ export function TransitDetectionPage() {
               step={0.5}
               value={sdeThreshold}
               onChange={(e) => setSdeThreshold(Number(e.target.value))}
-              className="mt-2 w-full accent-violet-500"
+              className="mt-2 w-full accent-[#d99b43]"
             />
           </div>
         </div>
@@ -851,10 +851,10 @@ export function TransitDetectionPage() {
 
       {/* NASA Exoplanet Archive Catalog Comparison Card */}
       {response ? (
-        <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70 pb-3">
+        <section className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f232c] pb-3">
             <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-emerald-400" />
+              <Compass className="h-4 w-4 text-[#52b788]" />
               <h2 className="text-sm font-semibold text-white">
                 NASA Exoplanet Archive Cross-Match
                 {response.catalog_comparison.planet_name
@@ -873,13 +873,13 @@ export function TransitDetectionPage() {
 
           {response.catalog_comparison.matched ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3.5 text-xs">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3.5 text-xs">
                 <p className="text-slate-400">Orbital Period (days)</p>
                 <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
-                  <span className="text-blue-300">
+                  <span className="text-[#8eb4f5]">
                     BLS: {response.catalog_comparison.detected_period_days.toFixed(4)}
                   </span>
-                  <span className="text-emerald-300">
+                  <span className="text-[#78c99e]">
                     NASA:{' '}
                     {response.catalog_comparison.catalog_period_days !== null
                       ? response.catalog_comparison.catalog_period_days.toFixed(4)
@@ -894,13 +894,13 @@ export function TransitDetectionPage() {
                 ) : null}
               </div>
 
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3.5 text-xs">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3.5 text-xs">
                 <p className="text-slate-400">Transit Duration (hours)</p>
                 <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
-                  <span className="text-blue-300">
+                  <span className="text-[#8eb4f5]">
                     BLS: {response.catalog_comparison.detected_duration_hrs.toFixed(2)}
                   </span>
-                  <span className="text-emerald-300">
+                  <span className="text-[#78c99e]">
                     NASA:{' '}
                     {response.catalog_comparison.catalog_duration_hrs !== null
                       ? response.catalog_comparison.catalog_duration_hrs.toFixed(2)
@@ -915,13 +915,13 @@ export function TransitDetectionPage() {
                 ) : null}
               </div>
 
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3.5 text-xs">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3.5 text-xs">
                 <p className="text-slate-400">Transit Depth (ppm)</p>
                 <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
-                  <span className="text-blue-300">
+                  <span className="text-[#8eb4f5]">
                     BLS: {Math.round(response.catalog_comparison.detected_depth_ppm).toLocaleString()}
                   </span>
-                  <span className="text-emerald-300">
+                  <span className="text-[#78c99e]">
                     NASA:{' '}
                     {response.catalog_comparison.catalog_depth_ppm !== null
                       ? Math.round(response.catalog_comparison.catalog_depth_ppm).toLocaleString()
@@ -976,14 +976,14 @@ export function TransitDetectionPage() {
           onRetry={() => void runDetection()}
           minHeight={340}
           controls={
-            <div className="inline-flex rounded-lg border border-slate-800 bg-[#050914] p-0.5 text-[11px]">
+            <div className="inline-flex shrink-0 rounded-md border border-[#242934] bg-[#0e1015] p-0.5 text-[11px]">
               <button
                 type="button"
                 onClick={() => setPhaseZoomed(true)}
-                className={`rounded-md px-2.5 py-1 font-medium transition ${
+                className={`whitespace-nowrap rounded px-2.5 py-1 font-medium transition ${
                   phaseZoomed
-                    ? 'bg-blue-500/20 text-blue-200'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#1a2942] text-[#dce8fc]'
+                    : 'text-[#848c9c] hover:text-[#d8dde6]'
                 }`}
               >
                 Zoom Transit
@@ -991,17 +991,17 @@ export function TransitDetectionPage() {
               <button
                 type="button"
                 onClick={() => setPhaseZoomed(false)}
-                className={`rounded-md px-2.5 py-1 font-medium transition ${
+                className={`whitespace-nowrap rounded px-2.5 py-1 font-medium transition ${
                   !phaseZoomed
-                    ? 'bg-blue-500/20 text-blue-200'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#1a2942] text-[#dce8fc]'
+                    : 'text-[#848c9c] hover:text-[#d8dde6]'
                 }`}
               >
                 Full Orbit
               </button>
             </div>
           }
-          footer="Cyan dots: real cadences; white markers: phase-binned medians; violet curve: Astropy BLS box model."
+          footer="Blue dots: real cadences; white markers: phase-binned medians; amber curve: Astropy BLS box model."
         >
           <PlotlyChart data={phaseTraces} layout={phaseLayout} height={340} />
         </ChartCard>
@@ -1023,10 +1023,10 @@ export function TransitDetectionPage() {
       {/* Vetting Diagnostics & Scientific Limitations */}
       {response ? (
         <section className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-            <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+          <div className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+            <div className="flex items-center justify-between border-b border-[#1f232c] pb-3">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-violet-400" />
+                <ShieldAlert className="h-4 w-4 text-[#9a8ec2]" />
                 <h2 className="text-sm font-semibold text-white">
                   False-Positive Vetting Diagnostics
                 </h2>
@@ -1037,7 +1037,7 @@ export function TransitDetectionPage() {
             </div>
 
             <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Odd Transit Depth</dt>
                 <dd className="mt-1 font-mono text-slate-100 tabular-nums">
                   {response.vetting.odd_depth_ppm !== null
@@ -1045,7 +1045,7 @@ export function TransitDetectionPage() {
                     : '—'}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Even Transit Depth</dt>
                 <dd className="mt-1 font-mono text-slate-100 tabular-nums">
                   {response.vetting.even_depth_ppm !== null
@@ -1053,7 +1053,7 @@ export function TransitDetectionPage() {
                     : '—'}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Odd–Even Discrepancy</dt>
                 <dd className="mt-1 font-mono text-slate-100 tabular-nums">
                   {response.vetting.odd_even_sigma !== null
@@ -1061,7 +1061,7 @@ export function TransitDetectionPage() {
                     : '—'}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Phase 0.5 Secondary Dip</dt>
                 <dd className="mt-1 font-mono text-slate-100 tabular-nums">
                   {response.vetting.secondary_depth_ppm !== null
@@ -1073,8 +1073,8 @@ export function TransitDetectionPage() {
 
             <div className="mt-4 space-y-2">
               {response.vetting.flags.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-3 py-2 text-xs text-emerald-200">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <div className="flex items-center gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/8 px-3 py-2 text-xs text-emerald-200">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#52b788]" />
                   No major odd-even or eclipsing-binary warning flags triggered in
                   this quarter.
                 </div>
@@ -1082,7 +1082,7 @@ export function TransitDetectionPage() {
                 response.vetting.flags.map((flag) => (
                   <div
                     key={flag}
-                    className="flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/8 px-3 py-2 text-xs text-amber-200"
+                    className="flex items-start gap-2 rounded-md border border-amber-500/25 bg-amber-500/8 px-3 py-2 text-xs text-amber-200"
                   >
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
                     <span>{flag}</span>
@@ -1092,9 +1092,9 @@ export function TransitDetectionPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-            <div className="flex items-center gap-2 border-b border-slate-800/70 pb-3">
-              <Info className="h-4 w-4 text-blue-400" />
+          <div className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+            <div className="flex items-center gap-2 border-b border-[#1f232c] pb-3">
+              <Info className="h-4 w-4 text-[#6c98eb]" />
               <h2 className="text-sm font-semibold text-white">
                 Documented BLS Limitations & Caveats
               </h2>

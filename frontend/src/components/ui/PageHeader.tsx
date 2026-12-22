@@ -13,29 +13,31 @@ export function PageHeader({
   eyebrow,
   title,
   description,
-  showDemoBadge = true,
+  showDemoBadge = false,
   actions,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-col gap-4 border-b border-slate-800/80 pb-5 lg:flex-row lg:items-end lg:justify-between">
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          {eyebrow ? (
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400">
-              {eyebrow}
-            </span>
-          ) : null}
-          {showDemoBadge ? <DemoBadge label="Demonstration Layout" /> : null}
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+    <header className="flex flex-col gap-3 border-b border-[#222630] pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="space-y-1">
+        {eyebrow || showDemoBadge ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {eyebrow ? (
+              <span className="font-mono text-[11px] text-[#7c8496]">
+                {eyebrow}
+              </span>
+            ) : null}
+            {showDemoBadge ? <DemoBadge label="Demonstration Layout" /> : null}
+          </div>
+        ) : null}
+        <h1 className="text-xl font-semibold tracking-tight text-[#f2f4f8] sm:text-2xl">
           {title}
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-400">
+        <p className="max-w-3xl text-[13px] leading-relaxed text-[#8d95a5]">
           {description}
         </p>
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
       ) : null}
     </header>
   );

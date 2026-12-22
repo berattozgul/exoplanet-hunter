@@ -285,7 +285,7 @@ export function LightCurveAnalysisPage() {
         name: 'PDCSAP Normalized',
         x: times,
         y: pts.map((p) => p.pdcsap_flux),
-        line: { color: '#8b5cf6', width: 1.3 },
+        line: { color: '#9a8ec2', width: 1.3 },
         opacity: 0.85,
         hovertemplate: 'Time: %{x:.5f}<br>PDCSAP: %{y:.6f}<extra>PDCSAP</extra>',
       });
@@ -298,7 +298,7 @@ export function LightCurveAnalysisPage() {
         name: 'Continuum Trend',
         x: times,
         y: pts.map((p) => p.trend_flux),
-        line: { color: '#f59e0b', width: 1.8 },
+        line: { color: '#d99b43', width: 1.8 },
         hovertemplate: 'Time: %{x:.5f}<br>Trend: %{y:.6f}<extra>Trend</extra>',
       });
     }
@@ -313,8 +313,8 @@ export function LightCurveAnalysisPage() {
             : 'Detrended Flux (Transit-Preserving)',
         x: times,
         y: pts.map((p) => p.flattened_flux),
-        line: { color: '#38bdf8', width: 1.3 },
-        marker: { size: 3, color: '#38bdf8', opacity: 0.8 },
+        line: { color: '#6c98eb', width: 1.3 },
+        marker: { size: 3, color: '#6c98eb', opacity: 0.8 },
         hovertemplate:
           'Time: %{x:.5f}<br>Flux: %{y:.6f}<extra>Detrended</extra>',
       });
@@ -349,8 +349,8 @@ export function LightCurveAnalysisPage() {
           marker: {
             symbol: 'triangle-down',
             size: 11,
-            color: '#34d399',
-            line: { color: '#022c22', width: 1 },
+            color: '#52b788',
+            line: { color: '#0e1015', width: 1 },
           },
           hovertemplate:
             '<b>%{text}</b><br>Time: %{x:.5f}<extra>Astronomical Candidate</extra>',
@@ -376,8 +376,8 @@ export function LightCurveAnalysisPage() {
           marker: {
             symbol: 'x',
             size: 10,
-            color: '#fb7185',
-            line: { color: '#4c0519', width: 1 },
+            color: '#d96c6c',
+            line: { color: '#0e1015', width: 1 },
           },
           hovertemplate:
             '<b>%{text}</b><br>Time: %{x:.5f}<extra>Instrumental Artifact</extra>',
@@ -408,8 +408,8 @@ export function LightCurveAnalysisPage() {
         spikethickness: 1,
         rangeslider: {
           visible: true,
-          bgcolor: '#050914',
-          bordercolor: '#1e293b',
+          bgcolor: '#0c0d10',
+          bordercolor: '#222630',
           thickness: 0.08,
         },
         range: focusedRange ?? undefined,
@@ -449,8 +449,8 @@ export function LightCurveAnalysisPage() {
         marker: {
           color: response.flux_histogram.map((b) =>
             b.bin_center_ppm < -(response.stats.rms_ppm ?? 500) * 3
-              ? '#34d399'
-              : '#6366f1'
+              ? '#52b788'
+              : '#6c98eb'
           ),
           opacity: 0.85,
         },
@@ -484,7 +484,7 @@ export function LightCurveAnalysisPage() {
         sortable: true,
         sortValue: (v) => v.time,
         render: (v) => (
-          <span className="font-mono font-medium text-blue-300 tabular-nums">
+          <span className="font-mono font-medium text-[#8eb4f5] tabular-nums">
             {v.time.toFixed(4)}
           </span>
         ),
@@ -535,7 +535,7 @@ export function LightCurveAnalysisPage() {
         sortable: true,
         sortValue: (v) => v.significance_sigma,
         render: (v) => (
-          <span className="font-mono text-violet-300 tabular-nums">
+          <span className="font-mono text-[#b4abdc] tabular-nums">
             {v.significance_sigma.toFixed(1)}σ
           </span>
         ),
@@ -584,9 +584,9 @@ export function LightCurveAnalysisPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Phase 4 · Real Kepler & TESS Photometry · Interactive Plotly"
+        eyebrow="Photometry"
         title="Light Curve Analysis"
-        description="Analyze real stellar brightness variations from NASA MAST FITS observations with QUALITY bitmask cleaning, reproducible normalization, transit-preserving detrending, and signal vs. noise diagnostics."
+        description="Inspect Kepler and TESS FITS photometry, filter quality bitmasks, apply transit-preserving detrending, and separate coherent dips from instrumental artifacts."
         showDemoBadge={false}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -595,11 +595,11 @@ export function LightCurveAnalysisPage() {
               type="button"
               onClick={() => void handleSaveToHistory()}
               disabled={loading || savingHistory || !response}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#324b75] bg-[#1a2942] px-3 py-1.5 text-xs font-medium text-blue-100 transition hover:bg-[#223657] disabled:opacity-50"
             >
               {savedAnalysisId ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-300" />
+                  <Check className="h-3.5 w-3.5 text-[#78c99e]" />
                   Saved
                 </>
               ) : (
@@ -613,7 +613,7 @@ export function LightCurveAnalysisPage() {
               type="button"
               onClick={() => void loadLightCurve()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2b303c] bg-[#161920] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#1e222c] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -625,7 +625,7 @@ export function LightCurveAnalysisPage() {
       />
 
       {/* Target Search, Kepler Presets & Observation Selector */}
-      <section className="space-y-4 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
+      <section className="space-y-4 rounded-lg border border-[#222630] bg-[#12141a] p-5">
         <div className="grid gap-4 lg:grid-cols-12">
           <form
             onSubmit={handleSubmitTarget}
@@ -648,7 +648,7 @@ export function LightCurveAnalysisPage() {
             <button
               type="submit"
               disabled={loading}
-              className="rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+              className="rounded-md border border-[#324b75] bg-[#1a2942] px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-[#223657] disabled:opacity-50"
             >
               Load FITS
             </button>
@@ -666,7 +666,7 @@ export function LightCurveAnalysisPage() {
               value={observationIndex}
               disabled={loading || !response?.available_observations.length}
               onChange={(e) => setObservationIndex(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3.5 py-2 text-sm text-slate-100 focus:border-blue-500/60 focus:outline-none disabled:opacity-50"
+              className="w-full rounded-md border border-[#242934] bg-[#0e1015] px-3.5 py-2 text-sm text-slate-100 focus:border-blue-500/60 focus:outline-none disabled:opacity-50"
             >
               {(response?.available_observations ?? []).map((obs) => (
                 <option key={obs.index} value={obs.index}>
@@ -680,7 +680,7 @@ export function LightCurveAnalysisPage() {
         </div>
 
         {/* Real Kepler & TESS Preset Pills */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#1f232c] pt-3">
           <span className="text-[11px] font-medium text-slate-400">
             Real NASA Targets:
           </span>
@@ -692,8 +692,8 @@ export function LightCurveAnalysisPage() {
               onClick={() => handleSelectQuickTarget(preset)}
               className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
                 activeTarget.toUpperCase() === preset.query.toUpperCase()
-                  ? 'border-blue-500/45 bg-blue-500/15 text-blue-200'
-                  : 'border-slate-800 bg-[#050914] text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  ? 'border-[#3a5788] bg-[#1a2942] text-blue-200'
+                  : 'border-[#242934] bg-[#0e1015] text-slate-400 hover:border-[#2b303c] hover:text-slate-200'
               }`}
             >
               {preset.label}
@@ -827,8 +827,8 @@ export function LightCurveAnalysisPage() {
                 onClick={() => setter(!active)}
                 className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                   active
-                    ? 'border-blue-500/45 bg-blue-500/15 text-blue-100'
-                    : 'border-slate-800 bg-[#050914] text-slate-400 hover:text-slate-200'
+                    ? 'border-[#3a5788] bg-[#1a2942] text-blue-100'
+                    : 'border-[#242934] bg-[#0e1015] text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {label}
@@ -852,10 +852,10 @@ export function LightCurveAnalysisPage() {
       {/* Scientific Transformation Controls + Residual Histogram */}
       <section className="grid gap-6 xl:grid-cols-12">
         {/* Left: Scientific Controls & Explanations */}
-        <div className="space-y-4 rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 xl:col-span-7">
-          <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+        <div className="space-y-4 rounded-lg border border-[#222630] bg-[#12141a] p-5 xl:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#1f232c] pb-3">
             <div className="flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-blue-400" />
+              <Sliders className="h-4 w-4 text-[#6c98eb]" />
               <h2 className="text-sm font-semibold text-white">
                 Scientific Transformations (Reproducible Pipeline)
               </h2>
@@ -865,7 +865,7 @@ export function LightCurveAnalysisPage() {
                 type="checkbox"
                 checked={applyQualityMask}
                 onChange={(e) => setApplyQualityMask(e.target.checked)}
-                className="rounded border-slate-700 bg-slate-900 accent-blue-500"
+                className="rounded border-[#2b303c] bg-[#161920] accent-[#6c98eb]"
               />
               Filter QUALITY != 0
             </label>
@@ -883,7 +883,7 @@ export function LightCurveAnalysisPage() {
                 id="norm-method"
                 value={normMethod}
                 onChange={(e) => setNormMethod(e.target.value as NormMethod)}
-                className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3 py-2 text-xs text-slate-100 focus:border-blue-500/60 focus:outline-none"
+                className="w-full rounded-md border border-[#242934] bg-[#0e1015] px-3 py-2 text-xs text-slate-100 focus:border-blue-500/60 focus:outline-none"
               >
                 <option value="median">Median Normalization (Recommended)</option>
                 <option value="mean">Mean Normalization</option>
@@ -904,7 +904,7 @@ export function LightCurveAnalysisPage() {
                 onChange={(e) =>
                   setDetrendMethod(e.target.value as DetrendMethod)
                 }
-                className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3 py-2 text-xs text-slate-100 focus:border-blue-500/60 focus:outline-none"
+                className="w-full rounded-md border border-[#242934] bg-[#0e1015] px-3 py-2 text-xs text-slate-100 focus:border-blue-500/60 focus:outline-none"
               >
                 <option value="savgol_iterative">
                   Iterative Transit-Masked Savitzky-Golay (Preserves Dips)
@@ -922,7 +922,7 @@ export function LightCurveAnalysisPage() {
                 <label htmlFor="savgol-window" className="text-slate-300">
                   Detrending Window (cadences)
                 </label>
-                <span className="font-mono text-blue-300 tabular-nums">
+                <span className="font-mono text-[#8eb4f5] tabular-nums">
                   {windowLength}
                 </span>
               </div>
@@ -935,7 +935,7 @@ export function LightCurveAnalysisPage() {
                 value={windowLength}
                 disabled={detrendMethod === 'none'}
                 onChange={(e) => setWindowLength(Number(e.target.value))}
-                className="mt-2 w-full accent-blue-500 disabled:opacity-40"
+                className="mt-2 w-full accent-[#6c98eb] disabled:opacity-40"
               />
             </div>
 
@@ -944,7 +944,7 @@ export function LightCurveAnalysisPage() {
                 <label htmlFor="sigma-clip" className="text-slate-300">
                   Upper Cosmic-Ray Sigma Clip
                 </label>
-                <span className="font-mono text-violet-300 tabular-nums">
+                <span className="font-mono text-[#b4abdc] tabular-nums">
                   +{sigmaClip.toFixed(1)}σ (dips protected)
                 </span>
               </div>
@@ -956,23 +956,23 @@ export function LightCurveAnalysisPage() {
                 step={0.5}
                 value={sigmaClip}
                 onChange={(e) => setSigmaClip(Number(e.target.value))}
-                className="mt-2 w-full accent-violet-500"
+                className="mt-2 w-full accent-[#d99b43]"
               />
             </div>
           </div>
 
           {response ? (
             <div className="grid gap-3 pt-1 sm:grid-cols-2">
-              <div className="rounded-xl border border-blue-500/20 bg-[#050914] p-3.5 text-xs">
-                <p className="font-semibold text-blue-300">
+              <div className="rounded-md border border-blue-500/20 bg-[#0e1015] p-3.5 text-xs">
+                <p className="font-semibold text-[#8eb4f5]">
                   Normalization Rationale ({response.reproducibility.normalization_method})
                 </p>
                 <p className="mt-1 leading-relaxed text-slate-400">
                   {response.reproducibility.normalization_explanation}
                 </p>
               </div>
-              <div className="rounded-xl border border-violet-500/20 bg-[#050914] p-3.5 text-xs">
-                <p className="font-semibold text-violet-300">
+              <div className="rounded-md border border-violet-500/20 bg-[#0e1015] p-3.5 text-xs">
+                <p className="font-semibold text-[#b4abdc]">
                   Detrending Rationale ({response.reproducibility.detrend_method})
                 </p>
                 <p className="mt-1 leading-relaxed text-slate-400">
@@ -1006,10 +1006,10 @@ export function LightCurveAnalysisPage() {
 
       {/* Data Quality Report + Reproducibility & FITS Header Metadata */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-          <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+        <div className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+          <div className="flex items-center justify-between border-b border-[#1f232c] pb-3">
             <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-emerald-400" />
+              <Activity className="h-4 w-4 text-[#52b788]" />
               <h2 className="text-sm font-semibold text-white">
                 Data Quality & Cleaning Report
               </h2>
@@ -1024,39 +1024,39 @@ export function LightCurveAnalysisPage() {
           {response ? (
             <div className="mt-4 space-y-4">
               <dl className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Raw Cadences</dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-white tabular-nums">
                     {response.quality_report.total_raw_cadences.toLocaleString()}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">QUALITY Flagged</dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-amber-300 tabular-nums">
                     {response.quality_report.quality_flagged_cadences.toLocaleString()}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Missing (NaN/Inf)</dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-slate-200 tabular-nums">
                     {response.quality_report.nan_or_inf_cadences.toLocaleString()}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Outliers Clipped</dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-rose-300 tabular-nums">
                     {response.quality_report.sigma_clipped_outliers.toLocaleString()}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Downlink Gaps</dt>
                   <dd className="mt-1 font-mono text-sm font-medium text-slate-200 tabular-nums">
                     {response.quality_report.large_gap_count}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Noise Reduction</dt>
-                  <dd className="mt-1 font-mono text-sm font-medium text-emerald-300 tabular-nums">
+                  <dd className="mt-1 font-mono text-sm font-medium text-[#78c99e] tabular-nums">
                     {response.quality_report.noise_reduction_pct !== null
                       ? `${response.quality_report.noise_reduction_pct.toFixed(1)}%`
                       : '—'}
@@ -1090,8 +1090,8 @@ export function LightCurveAnalysisPage() {
         </div>
 
         {/* Reproducibility & Astropy FITS Provenance */}
-        <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-          <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+        <div className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+          <div className="flex items-center justify-between border-b border-[#1f232c] pb-3">
             <div className="flex items-center gap-2">
               <FileCode2 className="h-4 w-4 text-sky-400" />
               <h2 className="text-sm font-semibold text-white">
@@ -1102,11 +1102,11 @@ export function LightCurveAnalysisPage() {
               <button
                 type="button"
                 onClick={handleCopyReproducibility}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#2b303c] bg-[#161920] px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-[#1e222c]"
               >
                 {copiedSpec ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-400" />
+                    <Check className="h-3 w-3 text-[#52b788]" />
                     Copied JSON
                   </>
                 ) : (
@@ -1122,16 +1122,16 @@ export function LightCurveAnalysisPage() {
           {response ? (
             <div className="mt-4 space-y-3 text-xs">
               <dl className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Telescope / Instrument</dt>
                   <dd className="mt-1 font-mono text-slate-100">
                     {response.fits_metadata.telescope ?? '—'} /{' '}
                     {response.fits_metadata.instrument ?? '—'}
                   </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+                <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                   <dt className="text-slate-400">Catalog ID & HDUs</dt>
-                  <dd className="mt-1 font-mono text-blue-300">
+                  <dd className="mt-1 font-mono text-[#8eb4f5]">
                     {response.fits_metadata.kepler_id ??
                       response.fits_metadata.tic_id ??
                       '—'}{' '}
@@ -1140,7 +1140,7 @@ export function LightCurveAnalysisPage() {
                 </div>
               </dl>
 
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <p className="text-[11px] text-slate-400">FITS File SHA-256 Checksum</p>
                 <p className="mt-1 truncate font-mono text-[11px] text-slate-200">
                   {response.reproducibility.fits_sha256 ?? 'Unavailable'}

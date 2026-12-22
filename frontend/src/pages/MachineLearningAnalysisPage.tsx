@@ -42,9 +42,9 @@ import type {
 type ModelId = 'xgboost' | 'random_forest' | 'logistic_regression';
 
 const MODEL_COLORS: Record<string, string> = {
-  xgboost: '#38bdf8',
-  random_forest: '#a78bfa',
-  logistic_regression: '#fbbf24',
+  xgboost: '#6c98eb',
+  random_forest: '#52b788',
+  logistic_regression: '#d99b43',
 };
 
 const TARGET_PRESETS = [
@@ -311,12 +311,12 @@ export function MachineLearningAnalysisPage() {
         marker: {
           color: top10.map((f) =>
             f.category === 'Signal Strength'
-              ? '#38bdf8'
+              ? '#6c98eb'
               : f.category === 'Transit Geometry'
-                ? '#8b5cf6'
+                ? '#9a8ec2'
                 : f.category === 'Planetary Estimate'
-                  ? '#34d399'
-                  : '#60a5fa'
+                  ? '#52b788'
+                  : '#d99b43'
           ),
           opacity: 0.9,
         },
@@ -349,7 +349,7 @@ export function MachineLearningAnalysisPage() {
         sortValue: (r) => r.kepoi_name,
         render: (r) => (
           <div>
-            <span className="font-mono font-medium text-blue-300">
+            <span className="font-mono font-medium text-[#8eb4f5]">
               {r.kepoi_name}
             </span>
             <p className="font-mono text-[10px] text-slate-500">
@@ -403,7 +403,7 @@ export function MachineLearningAnalysisPage() {
           <div className="flex min-w-[140px] items-center gap-2.5">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400"
+                className="h-full rounded-full bg-[#6c98eb]"
                 style={{ width: `${Math.round(r.planet_probability * 100)}%` }}
               />
             </div>
@@ -428,9 +428,9 @@ export function MachineLearningAnalysisPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Phase 6 · Real NASA Kepler KOI Trained Classifiers"
+        eyebrow="Classification"
         title="Machine Learning Analysis"
-        description="Star-grouped, leakage-free Logistic Regression, Random Forest, and XGBoost classifiers trained on NASA Kepler Objects of Interest (CONFIRMED vs. FALSE POSITIVE) for exoplanet candidate triage."
+        description="Star-grouped Logistic Regression, Random Forest, and XGBoost classifiers trained on NASA Kepler Objects of Interest for candidate vetting."
         showDemoBadge={false}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -444,7 +444,7 @@ export function MachineLearningAnalysisPage() {
               type="button"
               onClick={() => void loadMetrics()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2b303c] bg-[#161920] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#1e222c] disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -458,7 +458,7 @@ export function MachineLearningAnalysisPage() {
       {/* Explicit Scientific Integrity Disclaimer */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-3 text-xs text-amber-100"
+        className="flex items-start gap-3 rounded-md border border-amber-500/30 bg-amber-950/20 px-4 py-3 text-xs text-amber-100"
       >
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
         <p className="leading-relaxed">
@@ -486,10 +486,10 @@ export function MachineLearningAnalysisPage() {
       ) : metrics && activeModel ? (
         <>
           {/* Dataset & Leakage-Control Provenance */}
-          <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70 pb-3">
+          <section className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f232c] pb-3">
               <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-blue-400" />
+                <Database className="h-4 w-4 text-[#6c98eb]" />
                 <h2 className="text-sm font-semibold text-white">
                   {metrics.dataset.source}
                 </h2>
@@ -501,34 +501,34 @@ export function MachineLearningAnalysisPage() {
             </div>
 
             <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-5">
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Confirmed (y=1)</dt>
-                <dd className="mt-1 font-mono text-base font-semibold text-emerald-300 tabular-nums">
+                <dd className="mt-1 font-mono text-base font-semibold text-[#78c99e] tabular-nums">
                   {metrics.dataset.confirmed_count.toLocaleString()}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">False Positives (y=0)</dt>
                 <dd className="mt-1 font-mono text-base font-semibold text-rose-300 tabular-nums">
                   {metrics.dataset.false_positive_count.toLocaleString()}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Candidates (Held Out)</dt>
-                <dd className="mt-1 font-mono text-base font-semibold text-blue-300 tabular-nums">
+                <dd className="mt-1 font-mono text-base font-semibold text-[#8eb4f5] tabular-nums">
                   {metrics.dataset.candidate_count.toLocaleString()}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Star-Grouped Split</dt>
                 <dd className="mt-1 font-mono text-sm font-medium text-slate-100 tabular-nums">
                   {metrics.dataset.train_samples.toLocaleString()} /{' '}
                   {metrics.dataset.test_samples.toLocaleString()}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-800/70 bg-[#050914] p-3">
+              <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
                 <dt className="text-slate-400">Host Star Overlap</dt>
-                <dd className="mt-1 font-mono text-base font-semibold text-emerald-400 tabular-nums">
+                <dd className="mt-1 font-mono text-base font-semibold text-[#52b788] tabular-nums">
                   {metrics.dataset.overlapping_host_stars} (Verified)
                 </dd>
               </div>
@@ -546,11 +546,11 @@ export function MachineLearningAnalysisPage() {
           </section>
 
           {/* Model Selector + Comparison Table */}
-          <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
+          <section className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <BrainCircuit className="h-4 w-4 text-violet-400" />
+                  <BrainCircuit className="h-4 w-4 text-[#9a8ec2]" />
                   <h2 className="text-sm font-semibold text-white">
                     {activeModel.model_name}
                   </h2>
@@ -563,7 +563,7 @@ export function MachineLearningAnalysisPage() {
                 </p>
               </div>
 
-              <div className="inline-flex shrink-0 flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-[#050914] p-1">
+              <div className="inline-flex shrink-0 flex-wrap gap-1.5 rounded-md border border-[#242934] bg-[#0e1015] p-1">
                 {metrics.models.map((m) => (
                   <button
                     key={m.model_id}
@@ -571,8 +571,8 @@ export function MachineLearningAnalysisPage() {
                     onClick={() => setActiveModelId(m.model_id as ModelId)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       activeModelId === m.model_id
-                        ? 'bg-gradient-to-r from-blue-500/25 to-violet-500/25 text-white'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#1c283d] text-[#f0f2f6]'
+                        : 'text-[#848c9c] hover:text-[#d8dde6]'
                     }`}
                   >
                     {m.model_id === 'xgboost'
@@ -589,7 +589,7 @@ export function MachineLearningAnalysisPage() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-y border-slate-800/80 bg-[#050914] text-[11px] uppercase tracking-wider text-slate-400">
+                  <tr className="border-y border-[#222630] bg-[#0e1015] text-[11px] uppercase tracking-wider text-slate-400">
                     <th className="px-3 py-2.5">Model</th>
                     <th className="px-3 py-2.5 text-right">ROC-AUC</th>
                     <th className="px-3 py-2.5 text-right">PR-AUC</th>
@@ -607,7 +607,7 @@ export function MachineLearningAnalysisPage() {
                       className={`cursor-pointer transition ${
                         m.model_id === activeModelId
                           ? 'bg-blue-500/12 text-white'
-                          : 'text-slate-300 hover:bg-slate-800/35'
+                          : 'text-slate-300 hover:bg-[#1e222c]/35'
                       }`}
                     >
                       <td className="px-3 py-2.5 font-sans font-medium">
@@ -616,7 +616,7 @@ export function MachineLearningAnalysisPage() {
                       <td className="px-3 py-2.5 text-right text-sky-300">
                         {m.roc_auc.toFixed(4)}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-emerald-300">
+                      <td className="px-3 py-2.5 text-right text-[#78c99e]">
                         {m.pr_auc.toFixed(4)}
                       </td>
                       <td className="px-3 py-2.5 text-right">
@@ -729,14 +729,14 @@ export function MachineLearningAnalysisPage() {
             </div>
 
             {cm ? (
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 xl:col-span-5">
+              <div className="flex flex-col justify-between rounded-lg border border-[#222630] bg-[#12141a] p-5 xl:col-span-5">
                 <div>
-                  <h2 className="border-b border-slate-800/70 pb-3 text-sm font-semibold text-white">
+                  <h2 className="border-b border-[#1f232c] pb-3 text-sm font-semibold text-white">
                     Test Set Confusion Matrix ({cmTotal.toLocaleString()} KOIs)
                   </h2>
                   <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-4">
-                      <p className="text-[11px] uppercase tracking-wider text-emerald-300">
+                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/8 p-4">
+                      <p className="text-[11px] uppercase tracking-wider text-[#78c99e]">
                         True Positives (TP)
                       </p>
                       <p className="mt-1 font-mono text-2xl font-semibold text-white tabular-nums">
@@ -746,7 +746,7 @@ export function MachineLearningAnalysisPage() {
                         {((cm.tp / cmTotal) * 100).toFixed(1)}%
                       </p>
                     </div>
-                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/8 p-4">
+                    <div className="rounded-md border border-rose-500/30 bg-rose-500/8 p-4">
                       <p className="text-[11px] uppercase tracking-wider text-rose-300">
                         False Positives (FP)
                       </p>
@@ -757,7 +757,7 @@ export function MachineLearningAnalysisPage() {
                         {((cm.fp / cmTotal) * 100).toFixed(1)}%
                       </p>
                     </div>
-                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/8 p-4">
+                    <div className="rounded-md border border-amber-500/30 bg-amber-500/8 p-4">
                       <p className="text-[11px] uppercase tracking-wider text-amber-300">
                         False Negatives (FN)
                       </p>
@@ -768,8 +768,8 @@ export function MachineLearningAnalysisPage() {
                         {((cm.fn / cmTotal) * 100).toFixed(1)}%
                       </p>
                     </div>
-                    <div className="rounded-xl border border-blue-500/30 bg-blue-500/8 p-4">
-                      <p className="text-[11px] uppercase tracking-wider text-blue-300">
+                    <div className="rounded-md border border-blue-500/30 bg-blue-500/8 p-4">
+                      <p className="text-[11px] uppercase tracking-wider text-[#8eb4f5]">
                         True Negatives (TN)
                       </p>
                       <p className="mt-1 font-mono text-2xl font-semibold text-white tabular-nums">
@@ -782,9 +782,9 @@ export function MachineLearningAnalysisPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-xl border border-slate-800/70 bg-[#050914] p-3 text-[11px] text-slate-400">
+                <div className="mt-4 rounded-md border border-[#1f232c] bg-[#0e1015] p-3 text-[11px] text-slate-400">
                   <strong className="text-slate-200">Best Tuned Params:</strong>{' '}
-                  <code className="font-mono text-blue-300">
+                  <code className="font-mono text-[#8eb4f5]">
                     {JSON.stringify(activeModel.best_params)}
                   </code>
                 </div>
@@ -793,8 +793,8 @@ export function MachineLearningAnalysisPage() {
           </section>
 
           {/* Live Prediction Workbench (Real Observation BLS + Manual Simulator) */}
-          <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
-            <div className="flex flex-col gap-3 border-b border-slate-800/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <section className="rounded-lg border border-[#222630] bg-[#12141a] p-5">
+            <div className="flex flex-col gap-3 border-b border-[#1f232c] pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-sm font-semibold text-white">
                   Live Prediction Interface ({activeModel.model_name})
@@ -804,7 +804,7 @@ export function MachineLearningAnalysisPage() {
                   Astropy BLS, or test custom physical transit parameters.
                 </p>
               </div>
-              <div className="inline-flex rounded-xl border border-slate-800 bg-[#050914] p-1 text-xs">
+              <div className="inline-flex rounded-md border border-[#242934] bg-[#0e1015] p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setPredictTab('observation')}
@@ -850,7 +850,7 @@ export function MachineLearningAnalysisPage() {
                           p.catalog
                         );
                       }}
-                      className="rounded-lg border border-slate-800 bg-[#050914] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:border-blue-500/40 hover:text-white"
+                      className="rounded-lg border border-[#242934] bg-[#0e1015] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:border-[#324b75] hover:text-white"
                     >
                       {p.label}
                     </button>
@@ -878,7 +878,7 @@ export function MachineLearningAnalysisPage() {
                   <button
                     type="submit"
                     disabled={obsPredLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25 disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-md border border-[#324b75] bg-[#1a2942] px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-[#223657] disabled:opacity-50"
                   >
                     <Play className="h-3.5 w-3.5" />
                     {obsPredLoading
@@ -894,7 +894,7 @@ export function MachineLearningAnalysisPage() {
                     onRetry={() => void handleRunObservationPrediction()}
                   />
                 ) : obsPrediction ? (
-                  <div className="grid gap-4 rounded-xl border border-slate-800 bg-[#050914] p-4 lg:grid-cols-12">
+                  <div className="grid gap-4 rounded-md border border-[#242934] bg-[#0e1015] p-4 lg:grid-cols-12">
                     <div className="space-y-2 lg:col-span-5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
@@ -927,27 +927,27 @@ export function MachineLearningAnalysisPage() {
 
                     <div className="space-y-2 lg:col-span-7">
                       <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                        <div className="rounded-lg bg-slate-900/90 p-2.5">
+                        <div className="rounded-lg bg-[#161920]/90 p-2.5">
                           <dt className="text-slate-400">BLS Period</dt>
-                          <dd className="mt-0.5 font-mono text-blue-300">
+                          <dd className="mt-0.5 font-mono text-[#8eb4f5]">
                             {obsPrediction.bls_period_days.toFixed(4)} d
                           </dd>
                         </div>
-                        <div className="rounded-lg bg-slate-900/90 p-2.5">
+                        <div className="rounded-lg bg-[#161920]/90 p-2.5">
                           <dt className="text-slate-400">BLS Depth</dt>
                           <dd className="mt-0.5 font-mono text-slate-100">
                             {Math.round(obsPrediction.bls_depth_ppm)} ppm
                           </dd>
                         </div>
-                        <div className="rounded-lg bg-slate-900/90 p-2.5">
+                        <div className="rounded-lg bg-[#161920]/90 p-2.5">
                           <dt className="text-slate-400">BLS SNR</dt>
                           <dd className="mt-0.5 font-mono text-slate-100">
                             {obsPrediction.bls_snr.toFixed(1)}
                           </dd>
                         </div>
-                        <div className="rounded-lg bg-slate-900/90 p-2.5">
+                        <div className="rounded-lg bg-[#161920]/90 p-2.5">
                           <dt className="text-slate-400">NASA Ref</dt>
-                          <dd className="mt-0.5 truncate font-mono text-emerald-300">
+                          <dd className="mt-0.5 truncate font-mono text-[#78c99e]">
                             {obsPrediction.catalog_planet_name || 'Unmatched'}
                           </dd>
                         </div>
@@ -964,7 +964,7 @@ export function MachineLearningAnalysisPage() {
                             obsPrediction.fits_filename
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-[11px] font-medium text-blue-100 transition hover:bg-blue-500/25"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#324b75] bg-[#1a2942] px-3 py-1.5 text-[11px] font-medium text-blue-100 transition hover:bg-[#223657]"
                       >
                         <Save className="h-3.5 w-3.5" />
                         Save Prediction to History
@@ -997,7 +997,7 @@ export function MachineLearningAnalysisPage() {
                         onChange={(e) =>
                           (setter as (v: string) => void)(e.target.value)
                         }
-                        className="w-full rounded-xl border border-slate-800 bg-[#050914] px-3 py-2 font-mono text-xs text-slate-100 focus:border-blue-500/60 focus:outline-none"
+                        className="w-full rounded-md border border-[#242934] bg-[#0e1015] px-3 py-2 font-mono text-xs text-slate-100 focus:border-blue-500/60 focus:outline-none"
                       />
                     </label>
                   ))}
@@ -1005,7 +1005,7 @@ export function MachineLearningAnalysisPage() {
                     <button
                       type="submit"
                       disabled={manualLoading}
-                      className="w-full rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-xs font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-50"
+                      className="w-full rounded-md border border-[#403a61] bg-[#211e33] px-4 py-2 text-xs font-medium text-violet-100 transition hover:bg-[#2b2742] disabled:opacity-50"
                     >
                       {manualLoading ? 'Scoring...' : 'Predict Score'}
                     </button>
@@ -1015,7 +1015,7 @@ export function MachineLearningAnalysisPage() {
                 {manualError ? (
                   <ErrorState compact message={manualError} />
                 ) : manualPrediction ? (
-                  <div className="rounded-xl border border-slate-800 bg-[#050914] p-4 text-xs">
+                  <div className="rounded-md border border-[#242934] bg-[#0e1015] p-4 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Badge
@@ -1049,7 +1049,7 @@ export function MachineLearningAnalysisPage() {
                           manualPrediction
                         )
                       }
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/15 px-3 py-1.5 text-[11px] font-medium text-blue-100 transition hover:bg-blue-500/25"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#324b75] bg-[#1a2942] px-3 py-1.5 text-[11px] font-medium text-blue-100 transition hover:bg-[#223657]"
                     >
                       <Save className="h-3.5 w-3.5" />
                       Save Prediction to History
@@ -1074,8 +1074,8 @@ export function MachineLearningAnalysisPage() {
               />
             </div>
 
-            <div className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 xl:col-span-5">
-              <h2 className="border-b border-slate-800/70 pb-3 text-sm font-semibold text-white">
+            <div className="rounded-lg border border-[#222630] bg-[#12141a] p-5 xl:col-span-5">
+              <h2 className="border-b border-[#1f232c] pb-3 text-sm font-semibold text-white">
                 Documented Model Limitations
               </h2>
               <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-slate-300">

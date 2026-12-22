@@ -114,7 +114,7 @@ export function DashboardPage() {
         sortValue: (r) => r.planet_name,
         render: (r) => (
           <div>
-            <span className="font-mono font-medium text-blue-300">
+            <span className="font-mono font-medium text-[#8eb4f5]">
               {r.planet_name}
             </span>
             <p className="text-[10px] text-slate-400">
@@ -190,22 +190,22 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Live Observatory Mission Control"
-        title="Exoplanet Detection Dashboard"
-        description="End-to-end astronomical platform connecting NASA Exoplanet Archive, NASA MAST FITS photometry, Astropy BLS transit detection, and Kepler KOI machine learning classifiers."
+        eyebrow="Overview"
+        title="Observatory Dashboard"
+        description="System status, NASA Exoplanet Archive records, Kepler KOI classifier benchmarks, and saved analysis runs."
         showDemoBadge={false}
         actions={
           <div className="flex flex-wrap gap-2">
             <Link
               to="/light-curve"
-              className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-xs font-medium text-blue-100 transition hover:bg-blue-500/25"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#324b75] bg-[#1a2942] px-3.5 py-1.5 text-xs font-medium text-[#dce8fc] transition hover:bg-[#223657]"
             >
               Light Curve Lab
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               to="/transit-detection"
-              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-xs font-medium text-violet-100 transition hover:bg-violet-500/25"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#2a2f3b] bg-[#161920] px-3.5 py-1.5 text-xs font-medium text-[#d4d8e1] transition hover:border-[#394050] hover:text-white"
             >
               BLS Transit Engine
             </Link>
@@ -288,13 +288,13 @@ export function DashboardPage() {
       </section>
 
       {/* Live FastAPI Health Panel */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5">
+      <section className="rounded-lg border border-[#222630] bg-[#12141a] p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Radio className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+            <Radio className="h-4 w-4 text-[#52b788]" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-white">
               Live FastAPI Telemetry (
-              <code className="font-mono text-xs text-blue-300">
+              <code className="font-mono text-xs text-[#8eb4f5]">
                 /api/health
               </code>
               )
@@ -307,7 +307,7 @@ export function DashboardPage() {
             type="button"
             onClick={() => void handlePing()}
             disabled={healthLoading}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-lg border border-[#2b303c] bg-[#161920] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-[#1e222c] disabled:opacity-50"
           >
             {healthLoading ? 'Checking...' : 'Ping API'}
           </button>
@@ -329,29 +329,29 @@ export function DashboardPage() {
           />
         ) : health ? (
           <dl className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
-              <dt className="text-slate-400">Service</dt>
-              <dd className="mt-1 font-medium text-slate-100">
+            <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
+              <dt className="text-[#7c8496]">Service</dt>
+              <dd className="mt-1 font-medium text-[#e6e8ec]">
                 {health.service}
               </dd>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
-              <dt className="text-slate-400">Status</dt>
-              <dd className="mt-1 font-mono font-semibold uppercase text-emerald-400">
+            <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
+              <dt className="text-[#7c8496]">Status</dt>
+              <dd className="mt-1 font-mono font-semibold uppercase text-[#6bc295]">
                 {health.status}
               </dd>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
-              <dt className="text-slate-400">Storage Engine</dt>
-              <dd className="mt-1 font-mono text-slate-200">
+            <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
+              <dt className="text-[#7c8496]">Storage Engine</dt>
+              <dd className="mt-1 font-mono text-[#d4d8e1]">
                 {storageStatus?.parquet_enabled
                   ? 'FITS + Parquet + JSON'
                   : 'FITS + CSV + JSON'}
               </dd>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#050914] p-3">
-              <dt className="text-slate-400">Last Verified</dt>
-              <dd className="mt-1 font-mono text-slate-200 tabular-nums">
+            <div className="rounded-md border border-[#1f232c] bg-[#0e1015] p-3">
+              <dt className="text-[#7c8496]">Last Verified</dt>
+              <dd className="mt-1 font-mono text-[#d4d8e1] tabular-nums">
                 {new Date(health.timestamp).toLocaleTimeString()}
               </dd>
             </div>
@@ -377,24 +377,24 @@ export function DashboardPage() {
               valueKey="prAuc"
               valueName="PR-AUC (%)"
               height={265}
-              colors={['#38bdf8', '#8b5cf6', '#fbbf24']}
+              colors={['#6c98eb', '#9a8ec2', '#d99b43']}
               valueFormatter={(v) => `${v.toFixed(2)}%`}
             />
           </ChartCard>
         </div>
 
-        <section className="flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5 xl:col-span-5">
+        <section className="flex flex-col justify-between rounded-lg border border-[#222630] bg-[#12141a] p-4 sm:p-5 xl:col-span-5">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+            <div className="flex items-center justify-between border-b border-[#1f232c] pb-3">
               <div className="flex items-center gap-2">
-                <Archive className="h-4 w-4 text-blue-400" />
+                <Archive className="h-4 w-4 text-[#6c98eb]" />
                 <h2 className="text-sm font-semibold text-white">
                   Recent Saved Analyses
                 </h2>
               </div>
               <Link
                 to="/reports"
-                className="text-xs font-medium text-blue-300 hover:text-blue-200"
+                className="text-xs font-medium text-[#8eb4f5] hover:text-blue-200"
               >
                 View All →
               </Link>
@@ -410,7 +410,7 @@ export function DashboardPage() {
                 Detection, or ML Analysis and click{' '}
                 <strong className="text-slate-200">Save to History</strong> to
                 persist reproducible records in{' '}
-                <code className="font-mono text-blue-300">
+                <code className="font-mono text-[#8eb4f5]">
                   reports/analyses/
                 </code>
                 .
@@ -421,7 +421,7 @@ export function DashboardPage() {
                   <li key={item.analysis_id} className="py-2.5">
                     <Link
                       to="/reports"
-                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition hover:bg-slate-800/40"
+                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition hover:bg-[#1e222c]/40"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-xs font-medium text-slate-100">
@@ -440,26 +440,26 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-800/70 pt-3">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#1f232c] pt-3">
             <Link
               to="/explorer"
-              className="rounded-xl border border-slate-800 bg-[#050914] p-2.5 text-center text-[11px] font-medium text-slate-300 transition hover:border-blue-500/40 hover:text-white"
+              className="rounded-md border border-[#222630] bg-[#0e1015] p-2.5 text-center text-[11px] font-medium text-[#b5bcc9] transition hover:border-[#343b4b] hover:text-white"
             >
-              <Database className="mx-auto mb-1 h-4 w-4 text-blue-400" />
+              <Database className="mx-auto mb-1 h-4 w-4 text-[#6c98eb]" />
               Explorer
             </Link>
             <Link
               to="/transit-detection"
-              className="rounded-xl border border-slate-800 bg-[#050914] p-2.5 text-center text-[11px] font-medium text-slate-300 transition hover:border-violet-500/40 hover:text-white"
+              className="rounded-md border border-[#222630] bg-[#0e1015] p-2.5 text-center text-[11px] font-medium text-[#b5bcc9] transition hover:border-[#343b4b] hover:text-white"
             >
-              <Orbit className="mx-auto mb-1 h-4 w-4 text-violet-400" />
+              <Orbit className="mx-auto mb-1 h-4 w-4 text-[#9a8ec2]" />
               BLS Engine
             </Link>
             <Link
               to="/ml-analysis"
-              className="rounded-xl border border-slate-800 bg-[#050914] p-2.5 text-center text-[11px] font-medium text-slate-300 transition hover:border-emerald-500/40 hover:text-white"
+              className="rounded-md border border-[#222630] bg-[#0e1015] p-2.5 text-center text-[11px] font-medium text-[#b5bcc9] transition hover:border-[#343b4b] hover:text-white"
             >
-              <BrainCircuit className="mx-auto mb-1 h-4 w-4 text-emerald-400" />
+              <BrainCircuit className="mx-auto mb-1 h-4 w-4 text-[#52b788]" />
               ML Vetting
             </Link>
           </div>

@@ -16,13 +16,13 @@ interface BadgeProps {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default: 'border-slate-700/80 bg-slate-800/70 text-slate-300',
-  blue: 'border-blue-500/35 bg-blue-500/10 text-blue-300',
-  violet: 'border-violet-500/35 bg-violet-500/10 text-violet-300',
-  emerald: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300',
-  amber: 'border-amber-500/35 bg-amber-500/10 text-amber-300',
-  rose: 'border-rose-500/35 bg-rose-500/10 text-rose-300',
-  demo: 'border-violet-400/35 bg-violet-500/15 text-violet-200',
+  default: 'border-[#2b303c] bg-[#181b22] text-[#a5adb9]',
+  blue: 'border-[#2f4569] bg-[#142033] text-[#8eb4f5]',
+  violet: 'border-[#3a3656] bg-[#1b1929] text-[#b4abdc]',
+  emerald: 'border-[#234737] bg-[#11241c] text-[#78c99e]',
+  amber: 'border-[#4d3d20] bg-[#241d10] text-[#e0b467]',
+  rose: 'border-[#4d282c] bg-[#241315] text-[#e28b92]',
+  demo: 'border-[#3c3852] bg-[#1a1826] text-[#bab2db]',
 };
 
 export function Badge({
@@ -32,7 +32,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${VARIANT_CLASSES[variant]} ${className}`}
     >
       {children}
     </span>

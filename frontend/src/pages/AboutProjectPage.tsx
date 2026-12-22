@@ -15,7 +15,7 @@ const ARCHITECTURE_STACK = [
   {
     title: 'Frontend Observatory UI',
     icon: Layers,
-    accent: 'text-blue-400',
+    accent: 'text-[#6c98eb]',
     items: [
       'React 19 + TypeScript + Vite 6',
       'Tailwind CSS v4 dark scientific design system',
@@ -26,7 +26,7 @@ const ARCHITECTURE_STACK = [
   {
     title: 'FastAPI Backend Core',
     icon: Cpu,
-    accent: 'text-violet-400',
+    accent: 'text-[#9a8ec2]',
     items: [
       'Modular FastAPI architecture (routes, services, schemas)',
       'Pydantic Settings configuration & CORS middleware',
@@ -48,7 +48,7 @@ const ARCHITECTURE_STACK = [
   {
     title: 'Machine Learning Vetting',
     icon: Sparkles,
-    accent: 'text-emerald-400',
+    accent: 'text-[#52b788]',
     items: [
       'XGBoost & Scikit-learn candidate classifiers',
       'Star-grouped cross-validation to prevent leakage',
@@ -86,16 +86,16 @@ export function AboutProjectPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Scientific Overview"
+        eyebrow="Documentation"
         title="About Exoplanet Hunter"
-        description="End-to-end astronomical photometry, transit detection, and machine-learning candidate vetting platform built for transparent exoplanet analysis."
+        description="Methodology, software architecture, and scientific integrity principles behind the platform."
         showDemoBadge={false}
       />
 
       {/* Scientific Background */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-6">
+      <section className="rounded-lg border border-[#222630] bg-[#12141a] p-6">
         <div className="flex items-center gap-2.5">
-          <Orbit className="h-5 w-5 text-blue-400" />
+          <Orbit className="h-5 w-5 text-[#6c98eb]" />
           <h2 className="text-base font-semibold text-white">
             Transit Photometry Methodology
           </h2>
@@ -130,9 +130,9 @@ export function AboutProjectPage() {
           return (
             <article
               key={block.title}
-              className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-5"
+              className="rounded-lg border border-[#222630] bg-[#12141a] p-5"
             >
-              <div className="flex items-center gap-2.5 border-b border-slate-800/70 pb-3">
+              <div className="flex items-center gap-2.5 border-b border-[#1f232c] pb-3">
                 <Icon className={`h-4 w-4 ${block.accent}`} />
                 <h3 className="text-sm font-semibold text-white">
                   {block.title}
@@ -152,9 +152,9 @@ export function AboutProjectPage() {
       </section>
 
       {/* Roadmap */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#080e1f]/90 p-6">
-        <div className="flex items-center gap-2.5 border-b border-slate-800/70 pb-3">
-          <Database className="h-4 w-4 text-violet-400" />
+      <section className="rounded-lg border border-[#222630] bg-[#12141a] p-6">
+        <div className="flex items-center gap-2.5 border-b border-[#1f232c] pb-3">
+          <Database className="h-4 w-4 text-[#9a8ec2]" />
           <h2 className="text-sm font-semibold text-white">
             Development Roadmap & Scientific Integrity Policy
           </h2>
@@ -164,10 +164,10 @@ export function AboutProjectPage() {
           {ROADMAP.map((step) => (
             <div
               key={step.phase}
-              className="rounded-xl border border-slate-800/80 bg-[#050914] p-4"
+              className="rounded-md border border-[#222630] bg-[#0e1015] p-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-blue-300">
+                <span className="font-mono text-xs font-semibold text-[#8eb4f5]">
                   {step.phase}
                 </span>
                 <Badge
@@ -197,7 +197,7 @@ export function AboutProjectPage() {
           ))}
         </div>
 
-        <p className="mt-5 rounded-xl border border-violet-500/20 bg-violet-950/20 px-4 py-3 text-xs leading-relaxed text-slate-300">
+        <p className="mt-5 rounded-md border border-violet-500/20 bg-violet-950/20 px-4 py-3 text-xs leading-relaxed text-slate-300">
           <strong className="text-violet-200">Data Integrity Standard:</strong>{' '}
           Until live NASA Exoplanet Archive, MAST, and Lightkurve pipelines are
           connected, all placeholder metrics and synthetic signals in the UI are

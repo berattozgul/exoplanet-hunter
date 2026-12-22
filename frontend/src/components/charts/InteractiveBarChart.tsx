@@ -21,12 +21,12 @@ interface InteractiveBarChartProps<T extends object> {
 }
 
 const DEFAULT_COLORS = [
-  '#3b82f6',
-  '#6366f1',
-  '#8b5cf6',
-  '#38bdf8',
-  '#60a5fa',
-  '#a78bfa',
+  '#6c98eb',
+  '#9a8ec2',
+  '#d99b43',
+  '#52b788',
+  '#7ab3cf',
+  '#c48a69',
 ];
 
 export function InteractiveBarChart<T extends object>({
@@ -89,13 +89,13 @@ export function InteractiveBarChart<T extends object>({
             </>
           )}
           <Tooltip
-            cursor={{ fill: 'rgba(59, 130, 246, 0.08)' }}
+            cursor={{ fill: 'rgba(108, 152, 235, 0.08)' }}
             contentStyle={{
-              backgroundColor: '#070c1a',
-              borderColor: '#1e293b',
-              borderRadius: '0.75rem',
+              backgroundColor: '#14171f',
+              borderColor: '#2e3442',
+              borderRadius: '0.375rem',
               fontSize: '12px',
-              color: '#e2e8f0',
+              color: '#e6e8ec',
             }}
             formatter={(val) => {
               const numVal = typeof val === 'number' ? val : Number(val);
